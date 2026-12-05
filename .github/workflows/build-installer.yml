@@ -1,0 +1,59 @@
+# Builds RoboTrader-Setup.exe on a Windows machine every time the code changes.
+# Download it from the run's "Artifacts" section, or from Releases when you push a tag like v0.1.0.
+name: Build Windows installer
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the app and the packaging tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pyinstaller pystray pillow
+
+      - name: Check the engine still matches the website (parity test needs Node)
+        shell: bash
+        run: |
+          if [ -f tests/website_engine.html ]; then python tests/test_parity.py tests/website_engine.html; else echo "website copy not in repo, skipped"; fi
+
+      - name: Build the app folder
+        run: pyinstaller --noconfirm packaging/robotrader.spec
+
+      - name: Check EFG's signer is inside the app
+        shell: bash
+        run: |
+          find "dist/Robo Trader" -name "younit-signer.exe" | grep -q . && echo "signer included"
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $ver = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.1.0" }
+          & $iscc "/DAppVersion=$ver" packaging\installer.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoboTrader-Setup
+          path: dist/RoboTrader-Setup.exe
+
+      - name: Publish a release (only for version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/RoboTrader-Setup.exe

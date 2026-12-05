@@ -1,0 +1,10 @@
+# Your approved stocks: one EGX code per line. The robo can only ever trade these.
+# Pick liquid, solid companies you are happy to hold. Lines starting with # are ignored.
+COMI
+ETEL
+EAST
+HRHO
+TMGH
+SWDY
+ABUK
+FWRY

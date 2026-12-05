@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robo Trader</title>
+<style>
+/* Same look as the Trading Lab website: white, black, one market green, red-orange for losses. System fonts only (works offline). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--soft:light-dark(#f3f6f4,#121414);--card:light-dark(#fff,#0b0c0c);--ink:light-dark(#0b0b0b,#f5f5f5);--mute:light-dark(#5f6368,#a3a7ab);--line:light-dark(#e3e6e4,#26292a);--g:#00c805;--gd:light-dark(#008f04,#3ddc3f);--gs:light-dark(#e6f9e7,#0d2a0e);--r:#ff5000;--rd:light-dark(#d64200,#ff7a3d)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15}h2{font-size:22px}h3{font-size:17px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}.note{font-size:14px;color:var(--mute)}
+.top{border-bottom:1.5px solid var(--line)}.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px}.paper{background:var(--gs);color:var(--gd)}.real{background:var(--r);color:#fff}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+.btn{min-height:46px;padding:8px 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:800}.btn.pri{background:var(--g);border-color:var(--g);color:#000}.btn.red{background:var(--r);border-color:var(--r);color:#fff}.btn.ghost{border-color:var(--line)}.btn:disabled{opacity:.45}
+input,textarea,select{min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);width:100%}textarea{min-height:120px;font-family:Consolas,monospace;font-size:13px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.hero .grow{flex:1 1 240px}.status{font-weight:800;font-size:18px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}.stat{padding:14px;border-radius:14px;background:var(--soft)}.stat b{display:block;font-size:22px}.stat span{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}th{font-size:12px;color:var(--mute)}.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--gd)}.down{color:var(--rd)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ev{padding:10px 12px;border-radius:12px;background:var(--soft);margin-top:8px;white-space:pre-wrap;font-size:14px;border-inline-start:4px solid var(--line)}.ev.trade{border-color:var(--g)}.ev.error{border-color:var(--r)}.ev.warn{border-color:#ffb800}.ev small{display:block;color:var(--mute)}
+.warnbox{padding:14px;border-radius:14px;background:#fff4e5;color:#5a3a00;margin-top:16px}@media(prefers-color-scheme:dark){.warnbox{background:#3a2a10;color:#ffd99a}}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}label input,label textarea,label select{margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+pre{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:12px;font-size:14px}
+details>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.msg{font-size:14px;margin-top:8px}.svgf{direction:ltr}
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}.tabs button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.banner{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:var(--gs);margin-top:16px;border:1.5px solid var(--g)}
+.chart{width:100%;height:auto;display:block;margin-top:12px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:6px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="10" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="4" r="3" fill="#00c805"/><rect x="5" y="10" width="30" height="24" rx="9" fill="#00c805"/><circle cx="14" cy="22" r="3.5" fill="#000"/><circle cx="26" cy="22" r="3.5" fill="#000"/></svg>Robo Trader</div>
+  <div class="row"><span id="modePill"></span><button class="btn ghost" id="langBtn" style="min-height:40px;padding:4px 14px"></button></div>
+</div></header>
+<main class="wrap" id="app" style="padding-bottom:60px"><p class="note" style="margin-top:20px">…</p></main>
+<script>
+{
+const TOKEN='__TOKEN__';const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='ar';try{lang=localStorage.getItem('rt-lang')||'ar'}catch(e){}
+const t=(en,ar)=>lang==='ar'?ar:en;const iso=s=>'⁦'+s+'⁩';
+const egp=v=>iso(lang==='ar'?Math.round(v||0).toLocaleString('en-US')+' ج.م':'EGP '+Math.round(v||0).toLocaleString('en-US'));
+let S=null,P=null,openSet=false,planText='',tab='overview';
+async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Token':TOKEN},body:JSON.stringify(body||{})});return r.json()}
+async function load(){try{S=await (await fetch('/api/status')).json();if(tab!=='overview'&&S.keys&&S.robo){try{P=await (await fetch('/api/performance')).json()}catch(e){}}render()}catch(e){$('app').innerHTML=`<div class="card"><b>${t('The Robo Trader program is not running.','برنامج Robo Trader غير مُشغّل.')}</b><p class="note">${t('Double-click “Robo Trader.bat” to start it.','اضغط مرتين على “Robo Trader.bat” لتشغيله.')}</p></div>`}}
+const FACES={sprout:['#00c805','round','dot','leaf'],bolt:['#ffd400','square','visor','bolt'],hoot:['#8b6cff','round','big','ears'],falcon:['#ff5000','tall','sharp','none'],camel:['#d2a868','wide','sleepy','hump'],nile:['#22b8ff','round','dot','ball']};
+function face(k,size){const[c,sh,ey,an]=FACES[k]||FACES.sprout,K='#0b0b0b';const head={round:'<rect x="14" y="22" width="52" height="44" rx="22"',square:'<rect x="14" y="22" width="52" height="44" rx="9"',tall:'<rect x="20" y="16" width="40" height="52" rx="14"',wide:'<rect x="7" y="28" width="66" height="38" rx="16"'}[sh]+` fill="${c}"/>`;const top=sh==='tall'?16:sh==='wide'?28:22;
+  const ant={ball:`<line x1="40" y1="${top}" x2="40" y2="8" stroke="${K}" stroke-width="3"/><circle cx="40" cy="7" r="4.5" fill="${c}" stroke="${K}" stroke-width="2"/>`,leaf:`<line x1="40" y1="${top}" x2="40" y2="10" stroke="${K}" stroke-width="3"/><path d="M40 11 C40 2 50 1 54 4 C50 11 44 12 40 11Z" fill="${c}" stroke="${K}" stroke-width="2"/>`,bolt:`<path d="M44 3 L35 14 L42 14 L37 ${top+1}" fill="none" stroke="${K}" stroke-width="3"/>`,ears:`<path d="M18 ${top+6} L16 8 L30 ${top}Z M62 ${top+6} L64 8 L50 ${top}Z" fill="${c}" stroke="${K}" stroke-width="2"/>`,hump:`<path d="M24 ${top+2} Q34 10 44 ${top+2}" fill="${c}" stroke="${K}" stroke-width="2"/>`,none:''}[an];
+  const ex=sh==='wide'?[29,51]:[30,50],y=sh==='tall'?38:sh==='wide'?42:40;const eyes={dot:`<circle cx="${ex[0]}" cy="${y}" r="4.5" fill="${K}"/><circle cx="${ex[1]}" cy="${y}" r="4.5" fill="${K}"/>`,big:`<circle cx="${ex[0]}" cy="${y}" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${ex[1]}" cy="${y}" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${ex[0]+1}" cy="${y+1}" r="4" fill="${K}"/><circle cx="${ex[1]-1}" cy="${y+1}" r="4" fill="${K}"/>`,visor:`<rect x="21" y="${y-6}" width="38" height="12" rx="6" fill="${K}"/>`,sharp:`<path d="M${ex[0]-6} ${y-4} L${ex[0]+6} ${y} L${ex[0]-5} ${y+4}Z M${ex[1]+6} ${y-4} L${ex[1]-6} ${y} L${ex[1]+5} ${y+4}Z" fill="${K}"/>`,sleepy:`<path d="M${ex[0]-6} ${y} Q${ex[0]} ${y+5} ${ex[0]+6} ${y} M${ex[1]-6} ${y} Q${ex[1]} ${y+5} ${ex[1]+6} ${y}" fill="none" stroke="${K}" stroke-width="3"/>`}[ey];
+  const my=sh==='wide'?55:54;return`<svg class="svgf" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">${ant}${head}${eyes}<path d="M33 ${my} Q40 ${my+6} 47 ${my}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/></svg>`}
+const BUY={trend:r=>t(`Buys when the price is above its ${r.buy.n}-day average`,`يشتري عندما يكون السعر أعلى من متوسط ${r.buy.n} يومًا`),cross:r=>t(`Buys when the ${r.buy.a}-day average is above the ${r.buy.b}-day average`,`يشتري عندما يكون متوسط ${r.buy.a} يومًا أعلى من متوسط ${r.buy.b} يومًا`),momentum:r=>t(`Buys stocks up more than ${r.buy.v}% in 3 months`,`يشتري الأسهم التي ارتفعت أكثر من ${r.buy.v}% في 3 شهور`),dip:()=>t('Buys dips in rising stocks','يشتري الانخفاضات في الأسهم الصاعدة'),bounce:()=>t('Buys after sharp drops','يشتري بعد الهبوط الحاد')};
+const FREQ={daily:['every day','كل يوم'],weekly:['every week','كل أسبوع'],monthly:['every month','كل شهر']};
+
+function setupView(){return`<div class="card"><h2>${t('Set up your robo','إعداد الروبو')}</h2><p class="note">${t('Two things, once. Everything stays on this computer.','شيئان فقط، مرة واحدة. كل شيء يبقى على هذا الجهاز.')}</p>
+  <h3 style="margin-top:18px">${S.keys?'✅ ':'1. '}${t('Your broker key','مفتاح شركة الوساطة')}</h3>
+  ${S.keys?`<p class="note">${t('Connected','متصل')} · ${esc(S.trading_id)}</p>`:`<p class="note">${t('Broker: EFG Hermes. Get your key from the EFG ONE website, API Key page.','شركة الوساطة: إي إف جي هيرميس. احصل على المفتاح من موقع EFG ONE، صفحة API Key.')}</p><div class="grid2"><label>Trading ID<input id="fTid" autocomplete="off"></label><label>API key<input id="fKey" type="password" autocomplete="off"></label></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="setup">${t('Connect','اتصال')}</button><span class="msg" id="mSetup"></span></div>`}
+  <h3 style="margin-top:22px">${S.robo?'✅ ':'2. '}${t('Your robo','الروبو الخاص بك')}</h3>
+  ${S.robo?`<p class="note">${esc(S.robo.name)}</p>`:`<p class="note">${t('On the Trading Lab website, open Test and press “Download only this robo”. The app finds it in your Downloads folder by itself. Or paste it here.','في موقع Trading Lab، افتح «اختبار» واضغط «حمّل الروبو فقط». سيجده التطبيق في مجلد التنزيلات تلقائيًا. أو الصقه هنا.')}</p><textarea id="fRobo" placeholder='{ "name": … }'></textarea><div class="row" style="margin-top:12px"><button class="btn pri" data-act="robo">${t('Save robo','احفظ الروبو')}</button><span class="msg" id="mRobo"></span></div>`}</div>`}
+
+function mainView(){const r=S.robo,snap=S.snapshot,today=S.today&&S.today.orders||[];
+  const st=S.stopped?`<span class="down">${t('Stopped. It will not trade.','متوقف. لن يتداول.')}</span>`:S.busy?t('Working…','يعمل الآن…'):`${t('Next trading check','الفحص القادم')}: ${esc(S.next_run)}`;
+  const keyWarn=S.key_days_left!=null&&S.key_days_left<=2?`<div class="warnbox"><b>${S.key_days_left<=0?t('Your broker key has expired.','انتهت صلاحية مفتاح شركة الوساطة.'):t(`Your broker key expires in ${S.key_days_left} day(s).`,`ينتهي مفتاح شركة الوساطة خلال ${S.key_days_left} يوم.`)}</b> ${t('Create a new one on your broker’s website (EFG ONE) and paste it here.','أنشئ مفتاحًا جديدًا من موقع شركة الوساطة (EFG ONE) والصقه هنا.')}<div class="grid2" style="margin-top:8px"><input id="fKey2" type="password" placeholder="API key"><button class="btn pri" data-act="newkey">${t('Save new key','احفظ المفتاح الجديد')}</button></div><span class="msg" id="mKey2"></span></div>`:'';
+  const pos=(snap&&snap.positions)||[];
+  const banner=S.pending_robo?`<div class="banner"><div><b>${t('New robo found in Downloads','روبو جديد في التنزيلات')}: ${esc(S.pending_robo.name)}</b><div class="note">${t('Switch to it? Your current holdings stay; the new rules apply from the next run.','هل تريد التبديل إليه؟ أسهمك الحالية تبقى، والقواعد الجديدة تبدأ من التشغيل القادم.')}</div></div><div class="row"><button class="btn pri" data-act="switch">${t('Switch','بدّل')}</button><button class="btn ghost" data-act="keep">${t('Keep current','أبقِ الحالي')}</button></div></div>`:'';
+  const tabs=`<div class="tabs" role="group">${[['overview',t('Overview','نظرة عامة')],['perf',t('Performance','الأداء')],['hist',t('History','السجل')]].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  const head=`${keyWarn}${banner}<div class="card hero">${face(r.face,88)}<div class="grow"><h2>${esc(r.name)}</h2><div class="note">${esc((BUY[r.buy.k]||(()=>''))(r))} · ${t('checks','يراجع')} ${esc(FREQ[r.vision.freq][lang==='ar'?1:0])} · ${t('runs at','يعمل الساعة')} ${esc(S.run_time)}</div><div class="status">${st}</div></div>
+    ${S.stopped?`<button class="btn pri" data-act="resume">${t('Resume','استئناف')}</button>`:`<button class="btn red" data-act="stop">${t('Stop the robo','أوقف الروبو')}</button>`}</div>${tabs}`;
+  if(tab==='perf')return head+perfView();if(tab==='hist')return head+histView();
+  return head+`<div class="stats"><div class="stat"><b>${snap?egp(snap.robo_value):'—'}</b><span>${t('In stocks (robo)','في الأسهم (الروبو)')}</span></div><div class="stat"><b>${snap?egp(snap.robo_cash):'—'}</b><span>${t('Cash it may use','النقد المتاح له')}</span></div><div class="stat"><b>${egp(S.budget)}</b><span>${t('Budget limit','حد الميزانية')}</span></div><div class="stat"><b>${today.length}</b><span>${t('Orders today','أوامر اليوم')}</span></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3>${t('Holdings','الأسهم المملوكة')}</h3><span class="note">${snap?t('Updated','آخر تحديث')+' '+esc(snap.time):''}</span></div>
+    ${pos.length?`<table><thead><tr><th>${t('Stock','السهم')}</th><th class="num">${t('Shares','الكمية')}</th><th class="num">${t('Avg cost','متوسط التكلفة')}</th><th class="num">${t('Price','السعر')}</th><th class="num">${t('Result','النتيجة')}</th><th>${t('Owner','المالك')}</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${esc(p.sym)}</td><td class="num">${Number(p.qty).toLocaleString('en-US')}</td><td class="num">${(p.avg||0).toFixed(2)}</td><td class="num">${(p.price||0).toFixed(2)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${iso((p.pnl_pct>=0?'+':'')+(p.pnl_pct||0).toFixed(1)+'%')}</td><td>${p.robo?t('Robo','الروبو'):t('You (not touched)','أنت (لا يلمسه)')}</td></tr>`).join('')}</tbody></table>`:`<p class="note">${t('Nothing yet. Press “Refresh” to read your account.','لا شيء بعد. اضغط «تحديث» لقراءة الحساب.')}</p>`}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="refresh">${t('Refresh','تحديث')}</button><button class="btn ghost" data-act="plan">${t('What would it do now?','ماذا سيفعل الآن؟')}</button><span class="msg" id="mAct"></span></div>${planText?`<pre>${esc(planText)}</pre>`:''}</div>
+  <div class="card"><h3>${t('Activity','النشاط')}</h3>${S.events.length?S.events.map(e=>`<div class="ev ${esc(e.kind)}"><small>${esc(e.t)}</small>${esc(e.text)}</div>`).join(''):`<p class="note">${t('Nothing has happened yet.','لم يحدث شيء بعد.')}</p>`}</div>
+  <div class="card"><details ${openSet?'open':''} id="setBox"><summary>${t('Settings','الإعدادات')}</summary>
+    <div class="grid2"><label>${t('Daily run time (Cairo)','وقت التشغيل اليومي (القاهرة)')}<input id="fRun" type="time" min="10:30" max="14:00" value="${esc(S.run_time)}"></label>
+    <label>${t('Budget (EGP)','الميزانية (ج.م)')}<input id="fBud" type="number" value="${S.budget}"></label><label>${t('Max per order (EGP)','أقصى أمر (ج.م)')}<input id="fMo" type="number" value="${S.max_order}"></label><label>${t('Max per day (EGP)','أقصى يوميًا (ج.م)')}<input id="fMd" type="number" value="${S.max_day}"></label></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="limits">${t('Save','احفظ')}</button><span class="msg" id="mLim"></span></div>
+    <label>${t('Approved stocks (one per line)','الأسهم المعتمدة (سهم في كل سطر)')}<textarea id="fStk">${esc(S.stocks.join('\n'))}</textarea></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="stocks">${t('Save stocks','احفظ الأسهم')}</button><button class="btn ghost" data-act="prices" ${S.busy?'disabled':''}>${t('Update price history','حدّث تاريخ الأسعار')}</button><span class="msg" id="mStk"></span></div>
+    <label>${t('Replace the robo (paste from the website)','استبدل الروبو (الصق من الموقع)')}<textarea id="fRobo2"></textarea></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="robo2">${t('Load new robo','حمّل الروبو الجديد')}</button><span class="msg" id="mRobo2"></span></div>
+    <label>${t('New broker key','مفتاح جديد لشركة الوساطة')}<input id="fKey3" type="password" placeholder="API key"></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="newkey3">${t('Save key','احفظ المفتاح')}</button><span class="msg" id="mKey3"></span></div>
+    <h3 style="margin-top:22px">${t('Paper or real money','تجريبي أم أموال حقيقية')}</h3>
+    ${S.paper?`<p class="note">${t('Now: PAPER. Real prices, simulated orders. To trade real money, type REAL and press the button. The first real order shows one Windows administrator prompt: choose Yes.','الآن: تجريبي. أسعار حقيقية وأوامر محاكاة. للتداول بأموال حقيقية اكتب REAL واضغط الزر. أول أمر حقيقي سيُظهر طلب صلاحية من ويندوز مرة واحدة: اختر نعم.')}</p><div class="grid2"><input id="fReal" placeholder="REAL"><button class="btn red" data-act="real">${t('Switch to real money','التحويل لأموال حقيقية')}</button></div>`
+      :`<p class="note">${t('Now: REAL MONEY.','الآن: أموال حقيقية.')}</p><button class="btn ghost" data-act="paper">${t('Back to paper trading','العودة للتداول التجريبي')}</button>`}<span class="msg" id="mMode"></span>
+  </details></div>
+  <p class="note" style="margin-top:16px">${t('Keep this computer on and this program open on trading days. Your money stays in your brokerage account; this program can never withdraw it.','اترك الجهاز يعمل وهذا البرنامج مفتوحًا في أيام التداول. أموالك تبقى في حسابك لدى شركة الوساطة، ولا يستطيع البرنامج سحبها أبدًا.')}</p>`}
+
+const pc=v=>v==null?'—':iso((v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%');
+function chart(eq){const W=640,H=240,p={l:48,r:10,t:10,b:24};const keys=['value','exp','bh'];let lo=Infinity,hi=-Infinity;eq.forEach(q=>keys.forEach(k=>{if(q[k]!=null){lo=Math.min(lo,q[k]);hi=Math.max(hi,q[k])}}));if(hi===lo){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const x=i=>p.l+(W-p.l-p.r)*i/Math.max(1,eq.length-1),y=v=>p.t+(H-p.t-p.b)*(1-(v-lo)/(hi-lo));const line=k=>{let s='';eq.forEach((q,i)=>{if(q[k]!=null)s+=(s?'L':'M')+x(i).toFixed(1)+' '+y(q[k]).toFixed(1)});return s};
+  const up=eq[eq.length-1].value>=eq[0].value,sh=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(hi-lo<5e3?1:0)+'k':Math.round(v).toLocaleString('en-US');let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${sh(v)}</text><line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".08"/>`}
+  g+=`<text x="${p.l}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${esc(eq[0].date)}</text><text x="${W-p.r}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(eq[eq.length-1].date)}</text>`;
+  return`<svg class="chart svgf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Robo value over time','قيمة الروبو عبر الوقت')}">${g}<path d="${line('bh')}" fill="none" stroke="currentColor" opacity=".35" stroke-width="1.5"/><path d="${line('exp')}" fill="none" stroke="#a8551b" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('value')}" fill="none" stroke="${up?'#00c805':'#ff5000'}" stroke-width="2.5"/></svg>
+  <div class="legend"><span><i style="background:${up?'#00c805':'#ff5000'}"></i>${t('Your robo, real','الروبو الخاص بك، فعليًا')}</span><span><i style="background:#a8551b"></i>${t('What the test expected','ما توقعه الاختبار')}</span><span><i style="background:currentColor;opacity:.35"></i>${t('Buy and hold','الشراء والاحتفاظ')}</span></div>`}
+function perfView(){if(!P)return`<div class="card"><p class="note">${t('Loading…','جارٍ التحميل…')}</p></div>`;const s=P.stats,eq=P.equity||[];
+  const cell=(v,l,c='')=>`<div class="stat"><b class="${c}">${v}</b><span>${l}</span></div>`;
+  return`<div class="stats">${cell(s.value!=null?egp(s.value):'—',t('Robo value now','قيمة الروبو الآن'))}${cell(pc(s.ret),s.start?t('Since','منذ')+' '+esc(s.start):t('Since start','منذ البداية'),s.ret>=0?'up':s.ret<0?'down':'')}${cell(pc(s.expected_ret),t('The test expected','الاختبار توقع'))}${cell(pc(s.buyhold_ret),t('Buy and hold','الشراء والاحتفاظ'))}
+    ${cell(String(s.trades),t('Trades','الصفقات'))}${cell(s.win==null?'—':Math.round(s.win*100)+'%',t('Winning sells','بيع رابح'))}${cell(egp(s.fees),t('Fees (estimate)','الرسوم (تقدير)'))}${cell(s.best?esc(s.best.sym)+' '+pc(s.best.ret):'—',t('Best sell','أفضل بيع'),'up')}</div>
+  <div class="card"><h3>${t('Robo value over time','قيمة الروبو عبر الوقت')}</h3>${eq.length>=2?chart(eq):`<p class="note">${t('The chart starts after two trading days. The app records the value every day after the market closes.','يبدأ الرسم بعد يومي تداول. يسجّل التطبيق القيمة كل يوم بعد إغلاق السوق.')}</p>`}
+  <p class="note">${t('Value = what the robo holds plus the cash it may use. The test line runs the same robo on the same days with the website’s engine, so you can see if real trading matches the test.','القيمة = ما يملكه الروبو + النقد المتاح له. خط الاختبار يشغّل نفس الروبو على نفس الأيام بمحرك الموقع، لترى هل التداول الفعلي يطابق الاختبار.')}</p></div>`}
+function histView(){const tr=(P&&P.trades)||[];if(!tr.length)return`<div class="card"><p class="note">${t('No trades yet.','لا توجد صفقات بعد.')}</p></div>`;
+  return`<div class="card scroll"><table><thead><tr><th>${t('Date','التاريخ')}</th><th>${t('Stock','السهم')}</th><th>${t('Action','العملية')}</th><th class="num">${t('Shares','الكمية')}</th><th class="num">${t('Price','السعر')}</th><th class="num">${t('Value','القيمة')}</th><th>${t('Why','السبب')}</th><th class="num">${t('Result','النتيجة')}</th></tr></thead><tbody>${tr.map(x=>`<tr><td>${esc(x.date)} ${esc(x.time||'')}</td><td>${esc(x.sym)}</td><td class="${x.side==='BUY'?'up':'down'}">${x.side==='BUY'?t('Buy','شراء'):t('Sell','بيع')}</td><td class="num">${Number(x.qty).toLocaleString('en-US')}</td><td class="num">${Number(x.price).toFixed(2)}</td><td class="num">${egp(x.value)}</td><td>${esc(x.why)}</td><td class="num ${x.ret>0?'up':x.ret<0?'down':''}">${x.ret==null?'':pc(x.ret)}</td></tr>`).join('')}</tbody></table><p class="note">${t('Prices are the limit prices sent. The exact fill can be a little better.','الأسعار هي أسعار الأوامر المرسلة، وقد يكون التنفيذ الفعلي أفضل قليلًا.')}</p></div>`}
+function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'عربي';
+  $('modePill').innerHTML=S.paper?`<span class="pill paper">${t('PAPER','تجريبي')}</span>`:`<span class="pill real">${t('REAL MONEY','أموال حقيقية')}</span>`;
+  const focus=document.activeElement&&document.activeElement.id;if(focus&&/^f/.test(focus)&&document.activeElement.value)return;
+  openSet=$('setBox')?$('setBox').open:openSet;$('app').innerHTML=(!S.keys||!S.robo)?setupView():mainView();Object.keys(MSG).forEach(paint)}
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('rt-lang',lang)}catch(e){}render()};
+const MSG={};const paint=id=>{const el=$(id),m=MSG[id];if(el&&m){el.textContent=m.msg;el.className='msg '+(m.ok?'up':'down')}};
+const say=(id,ok,msg)=>{MSG[id]={ok,msg:msg||(ok?t('Saved.','تم الحفظ.'):t('Something went wrong.','حدث خطأ.'))};paint(id)};
+document.addEventListener('click',async e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab!=='overview'&&!P){try{P=await (await fetch('/api/performance')).json()}catch(err){}}render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;b.disabled=true;let r;
+  try{
+    if(a==='setup'){say('mSetup',true,t('Connecting…','جارٍ الاتصال…'));r=await api('/api/setup',{trading_id:$('fTid').value,api_key:$('fKey').value});say('mSetup',r.ok,r.msg)}
+    else if(a==='newkey'||a==='newkey3'){const id=a==='newkey'?'fKey2':'fKey3',m=a==='newkey'?'mKey2':'mKey3';r=await api('/api/setup',{trading_id:'__keep__',api_key:$(id).value});say(m,r.ok,r.msg)}
+    else if(a==='robo'||a==='robo2'){r=await api('/api/robo',{text:$(a==='robo'?'fRobo':'fRobo2').value});say(a==='robo'?'mRobo':'mRobo2',r.ok,r.msg)}
+    else if(a==='stop'){r=await api('/api/stop')}else if(a==='resume'){r=await api('/api/resume')}
+    else if(a==='refresh'){say('mAct',true,t('Reading your account…','جارٍ قراءة الحساب…'));r=await api('/api/refresh');say('mAct',r.ok,r.ok?t('Updated.','تم التحديث.'):r.msg)}
+    else if(a==='plan'){say('mAct',true,t('Checking… this takes about a minute.','جارٍ الفحص… يستغرق حوالي دقيقة.'));r=await api('/api/plan');planText=r.msg||'';say('mAct',r.ok,'')}
+    else if(a==='limits'){r=await api('/api/limits',{BUDGET_EGP:$('fBud').value,MAX_ORDER_EGP:$('fMo').value,MAX_DAY_EGP:$('fMd').value});if(r.ok)r=await api('/api/runtime',{time:$('fRun').value});say('mLim',r.ok,r.msg)}
+    else if(a==='stocks'){r=await api('/api/stocks',{text:$('fStk').value});say('mStk',r.ok,r.msg)}
+    else if(a==='prices'){r=await api('/api/prices');say('mStk',r.ok,t('Downloading… about 4 seconds per stock.','جارٍ التحميل… حوالي 4 ثوانٍ لكل سهم.'))}
+    else if(a==='real'){r=await api('/api/mode',{real:true,confirm:$('fReal').value});say('mMode',r.ok,r.msg)}
+    else if(a==='paper'){r=await api('/api/mode',{real:false})}
+    else if(a==='switch'||a==='keep'){r=await api('/api/robo-switch',{accept:a==='switch'})}
+  }catch(err){r={ok:false}}b.disabled=false;openSet=$('setBox')?$('setBox').open:openSet;setTimeout(load,300)});
+load();setInterval(load,8000);
+}
+</script>
+</body>
+</html>

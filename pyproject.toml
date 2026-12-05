@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "robo-trader"
+version = "0.1.0"
+description = "Runs a Trading Lab robo on your own EFG Hermes account, with Telegram approvals."
+requires-python = ">=3.11"
+dependencies = [
+    "younit-sdk @ git+https://github.com/efg-hermes-younit/younit-python@5b9f33ef36f41955426d5c7ec972bcb73277f015",
+    "httpx>=0.27",
+    "tzdata; sys_platform == 'win32'",
+    "pystray; sys_platform == 'win32'",
+    "pillow; sys_platform == 'win32'",
+]
+
+[project.scripts]
+robotrader = "robotrader.__main__:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["robotrader"]

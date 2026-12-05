@@ -1,0 +1,10 @@
+.env
+state.json
+prices.csv
+STOP
+logs/
+.venv/
+__pycache__/
+dist/
+build/
+*.egg-info/
