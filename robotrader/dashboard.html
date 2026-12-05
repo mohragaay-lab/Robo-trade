@@ -70,7 +70,8 @@ function applyLang(){document.documentElement.lang=lang;document.documentElement
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('mg-lang',lang)}catch(e){}applyLang();render(true)};
 
 /* ------------------------------------------------ start */
-async function boot(){applyLang();const h=await api('/api/hello');
+let HELLO={};
+async function boot(){applyLang();const h=await api('/api/hello');HELLO=h;
   if(h.session&&SESSION){await refresh();return}
   screen=h.has_account?'signin':'welcome';draft.name=h.name;render()}
 async function refresh(){const s=await api('/api/status');if(!s.ok)return;S=s;$('who').textContent=S.name?t(`Hi, ${S.name}`,`أهلًا، ${S.name}`):'';
@@ -82,9 +83,15 @@ function render(force){
   const f={welcome,signin,name:nameS,contact,password,build,system,golive,home}[screen];if(f)app.innerHTML=f();wire()}
 
 /* ------------------------------------------------ account */
-function welcome(){return`<section class="step" style="text-align:center"><h1>${esc(t('Welcome to Mo Green','أهلًا بك في Mo Green'))}</h1>
-  <p class="lead">${esc(t('Describe how you want to trade. Mo Green turns it into a trading system, tests it on real EGX prices, and trades it for you on your own broker account.','اكتب كيف تريد أن تتداول. Mo Green يحوّله إلى نظام تداول، ويختبره على أسعار البورصة الحقيقية، وينفّذه لك على حسابك لدى شركة الوساطة.'))}</p>
-  <div class="row mt" style="justify-content:center"><button class="btn pri" data-go="name">${esc(t("I'm new","أنا جديد"))}</button>${S&&S.stage!=='welcome'?'':''}<button class="btn ghost" data-go="signin">${esc(t('Sign in','تسجيل الدخول'))}</button></div></section>`}
+function welcome(){const y=HELLO.system;
+  if(y)return`<section class="step"><p class="note">${esc(t('Welcome to Mo Green','أهلًا بك في Mo Green'))}</p><h1>${esc(t('Your system is ready','نظامك جاهز'))}</h1>
+    <p class="lead">${esc(t(`Mo Green found "${y.name||''}" that you built on the website. Create your account to continue.`,`وجد Mo Green نظام «${y.name||''}» الذي بنيته على الموقع. أنشئ حسابك للمتابعة.`))}</p>
+    <ul class="rules">${sumLines(y)}</ul>
+    <div class="row mt"><button class="btn pri" data-go="name">${esc(t('Create my account','أنشئ حسابي'))}</button></div></section>`;
+  return`<section class="step" style="text-align:center"><h1>${esc(t('Welcome to Mo Green','أهلًا بك في Mo Green'))}</h1>
+  <p class="lead">${esc(t('Mo Green trades the system you build, on your own broker account. Start by building your system on the Mo Green website. When you save it there, it appears here by itself.','Mo Green يتداول بالنظام الذي تبنيه، على حسابك لدى شركة الوساطة. ابدأ ببناء نظامك على موقع Mo Green. عندما تحفظه هناك، سيظهر هنا تلقائيًا.'))}</p>
+  <div class="row mt" style="justify-content:center"><a class="btn pri" href="${esc(HELLO.builder||'#')}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(t('Build my system','ابنِ نظامي'))}</a></div>
+  <p class="msg"><span class="spin"></span>${esc(t('Waiting for your system…','في انتظار نظامك…'))}</p></section>`}
 function signin(){return`<section class="step"><h2>${esc(t('Sign in','تسجيل الدخول'))}</h2>${draft.name?`<p class="lead">${esc(t(`Welcome back, ${draft.name}.`,`أهلًا بعودتك يا ${draft.name}.`))}</p>`:''}
   <label>${esc(t('Password','كلمة المرور'))}<input id="pw" type="password" autocomplete="current-password"></label>
   <div class="row mt"><button class="btn pri" data-act="login">${esc(t('Sign in','دخول'))}</button></div><div id="m" class="msg"></div>
@@ -252,6 +259,7 @@ const EVR=[[/^BUY ([\d,]+) (\S+) at ([\d.,]+): sent.*$/gm,'شراء $1 $2 بسع
 function evTr(x){if(lang!=='ar')return x;for(const[r,s]of EVR)x=x.replace(r,s);return x}
 function tr(m){m=m||'';if(lang!=='ar')return m;if(TR[m])return TR[m];if(m.startsWith('Your broker key was refused'))return'رفضت شركة الوساطة المفتاح. المفاتيح تنتهي بعد 7 أيام من إنشائها. أنشئ مفتاحًا جديدًا من younit.io وحاول مرة أخرى.';return m}
 /* the build screen waits for the system from the builder */
+setInterval(async()=>{if(screen==='welcome'&&!HELLO.system){const h=await api('/api/hello');if(h.system){HELLO=h;render()}}},4000);
 setInterval(async()=>{if(screen==='build'&&SESSION){await api('/api/system/check');const s=await api('/api/status');if(s.ok&&s.stage!=='build'){S=s;screen=s.stage;render()}}},4000);
 boot();
 </script>

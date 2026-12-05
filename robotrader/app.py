@@ -547,7 +547,17 @@ class Handler(BaseHTTPRequestHandler):
 
         # ---- account
         if path == "/api/hello":
-            return {"ok": True, "has_account": bool(acc), "name": (acc or {}).get("name"), "session": session_ok(self.headers.get("X-Session"))}
+            preview = None
+            if not acc:  # a new user: show the system they built on the website, if it is already in Downloads
+                if not BUSY["what"] and check_downloads(st):
+                    trader.save_state(st)
+                try:
+                    y = trader.load_robo(s.robo_file)
+                    preview = {"name": y.get("name"), "summary": y.get("summary")}
+                except SystemExit:
+                    preview = None
+            return {"ok": True, "has_account": bool(acc), "name": (acc or {}).get("name"), "session": session_ok(self.headers.get("X-Session")),
+                    "system": preview, "builder": BUILDER_URL}
         if path == "/api/account/create":
             if acc:
                 return {"ok": False, "msg": "There is already an account on this computer. Sign in."}
