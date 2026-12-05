@@ -21,7 +21,7 @@ UninstallDisplayIcon={app}\Robo Trader.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=no
 
 [Tasks]
 Name: "startup"; Description: "Start Robo Trader when I log in to Windows (recommended, so it never misses a trading day)"; Flags: checkedonce
@@ -44,3 +44,14 @@ Filename: "{app}\Robo Trader.exe"; Description: "Open Robo Trader now"; Flags: n
 Filename: "taskkill"; Parameters: "/IM ""Robo Trader.exe"" /F"; Flags: runhidden; RunOnceId: "KillApp"
 
 ; Your settings, robo and history stay in %LOCALAPPDATA%\RoboTrader when you uninstall or update.
+
+[Code]
+// Close a running Robo Trader before copying files, so updates never stop at "unable to close applications".
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM "Robo Trader.exe" /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(800);
+  Result := '';
+end;
