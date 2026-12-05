@@ -257,7 +257,7 @@ def scheduler() -> None:
             st = trader.load_state()
             due = (t.weekday() in (6, 0, 1, 2, 3) and (t.hour, t.minute) >= run_at() and trader.market_hours(t)
                    and st.get("last_auto_run") != t.date().isoformat())
-            if due and not trader.STOP.exists() and keys_set():
+            if due and not trader.STOP.exists() and keys_set() and st.get("budget_set"):
                 run_once()
             if not BUSY["what"]:
                 st = trader.load_state()
@@ -306,7 +306,7 @@ def status() -> dict:
         "robo": robo, "robo_error": robo_err, "stocks": stocks, "stopped": trader.STOP.exists(),
         "busy": BUSY["what"], "next_run": next_run_text(st), "last_check": st.get("last_check"),
         "today": st.get("today", {}), "snapshot": st.get("snapshot"), "events": list(reversed(st.get("events", [])))[:40],
-        "pending_robo": st.get("pending_robo"), "trades_count": len(st.get("trades", [])),
+        "pending_robo": st.get("pending_robo"), "budget_set": bool(st.get("budget_set")), "trades_count": len(st.get("trades", [])),
         "run_time": "%02d:%02d" % run_at(), "history_date": st.get("history_date"), "has_prices": trader.PRICES.exists(),
     }
 
@@ -484,6 +484,28 @@ class Handler(BaseHTTPRequestHandler):
             if any(v <= 0 for v in vals.values()):
                 return {"ok": False, "msg": "Limits must be above zero."}
             set_env({k: f"{v:g}" for k, v in vals.items()})
+            if "BUDGET_EGP" in vals:
+                st = trader.load_state()
+                st["budget_set"] = True
+                trader.save_state(st)
+            return {"ok": True}
+        if path == "/api/budget":
+            try:
+                bud = float(b.get("budget", 0))
+            except (TypeError, ValueError):
+                bud = 0
+            if bud < 1000:
+                return {"ok": False, "msg": "Use at least 1,000 EGP."}
+            try:
+                n = int(trader.load_robo(s.robo_file)["vision"].get("maxPos") or 5)
+            except Exception:
+                n = 5
+            per = max(s.min_order, round(bud / max(1, n) * 1.2, -1))
+            set_env({"BUDGET_EGP": f"{bud:g}", "MAX_ORDER_EGP": f"{min(bud, per):g}", "MAX_DAY_EGP": f"{bud:g}"})
+            st = trader.load_state()
+            st["budget_set"] = True
+            event(st, f"Budget set to {bud:,.0f} EGP.", "info")
+            trader.save_state(st)
             return {"ok": True}
         if path == "/api/runtime":
             try:
