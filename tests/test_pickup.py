@@ -27,6 +27,7 @@ class Fake:
     def live_price(s, sym): return types.SimpleNamespace(last=rows[sym][max(rows[sym])], min_price=0, max_price=0, source="x")
 app.client_factory = Fake; app.PORT = 8798
 threading.Thread(target=lambda: app.serve(open_browser=False), daemon=True).start(); time.sleep(1)
+st0 = trader.load_state(); st0["budget_set"] = True; trader.save_state(st0)
 from playwright.sync_api import sync_playwright
 fails = 0
 def check(c, m):
