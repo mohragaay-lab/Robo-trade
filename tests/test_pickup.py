@@ -27,7 +27,6 @@ class Fake:
     def live_price(s, sym): return types.SimpleNamespace(last=rows[sym][max(rows[sym])], min_price=0, max_price=0, source="x")
 app.client_factory = Fake; app.PORT = 8798
 threading.Thread(target=lambda: app.serve(open_browser=False), daemon=True).start(); time.sleep(1)
-st0 = trader.load_state(); st0["budget_set"] = True; trader.save_state(st0)
 from playwright.sync_api import sync_playwright
 fails = 0
 def check(c, m):
@@ -38,6 +37,7 @@ with sync_playwright() as p:
     txt = pg.inner_text("#app")
     check("✅" in txt and "Steady" in txt and "#fRobo" not in pg.content(), "robo inside the app folder is used automatically; only the key is asked")
     pg.fill("#fTid", "1"); pg.fill("#fKey", "k"); pg.click("[data-act=setup]"); pg.wait_for_timeout(1000)
+    pg.click("[data-act=budget]"); pg.wait_for_timeout(800)
     # a new version is downloaded from the website
     robo2 = dict(robo, name="Night Owl", face="hoot", buy={"k": "dip", "n": 21, "a": 21, "b": 50, "v": 10})
     (dl / "Night Owl - Trading Lab robo.json").write_text(json.dumps(robo2))

@@ -548,7 +548,13 @@ class Handler(BaseHTTPRequestHandler):
                         rows = trader.D.update_history(c, trader.D.load_stocks(s.stocks_file), trader.PRICES, s.history_years, log=lambda *_: None)
                     st = trader.load_state()
                     st["history_date"] = trader.now_cairo().date().isoformat()
-                    event(st, f"Price history updated: {sum(len(v) for v in rows.values()):,} prices in prices.csv.", "info")
+                    where = ""
+                    dd = download_dirs()
+                    if dd:
+                        import shutil
+                        shutil.copyfile(trader.PRICES, dd[0] / "EGX prices.csv")
+                        where = f" A copy is in your Downloads folder as 'EGX prices.csv' (upload it on the Trading Lab website, Prices page)."
+                    event(st, f"Price history updated: {len(rows)} stocks, {sum(len(v) for v in rows.values()):,} prices.{where}", "info")
                 except Exception as exc:
                     event(st, f"Price download failed: {type(exc).__name__}: {exc}", "error")
                 finally:

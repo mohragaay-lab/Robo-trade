@@ -145,7 +145,7 @@ document.addEventListener('click',async e=>{const bb=e.target.closest('[data-bud
     else if(a==='plan'){say('mAct',true,t('Checking… this takes about a minute.','جارٍ الفحص… يستغرق حوالي دقيقة.'));r=await api('/api/plan');planText=r.msg||'';say('mAct',r.ok,'')}
     else if(a==='limits'){r=await api('/api/limits',{BUDGET_EGP:$('fBud').value,MAX_ORDER_EGP:$('fMo').value,MAX_DAY_EGP:$('fMd').value});if(r.ok)r=await api('/api/runtime',{time:$('fRun').value});say('mLim',r.ok,r.msg)}
     else if(a==='stocks'){r=await api('/api/stocks',{text:$('fStk').value});say('mStk',r.ok,r.msg)}
-    else if(a==='prices'){r=await api('/api/prices');say('mStk',r.ok,t('Downloading… about 4 seconds per stock.','جارٍ التحميل… حوالي 4 ثوانٍ لكل سهم.'))}
+    else if(a==='prices'){r=await api('/api/prices');say('mStk',r.ok,t('Downloading… about 4 seconds per stock. When it finishes, a copy called “EGX prices.csv” appears in your Downloads folder.','جارٍ التحميل… حوالي 4 ثوانٍ لكل سهم. عند الانتهاء ستجد نسخة باسم «EGX prices.csv» في مجلد التنزيلات.'))}
     else if(a==='real'){r=await api('/api/mode',{real:true,confirm:$('fReal').value});say('mMode',r.ok,r.msg)}
     else if(a==='paper'){r=await api('/api/mode',{real:false})}
     else if(a==='switch'||a==='keep'){r=await api('/api/robo-switch',{accept:a==='switch'})}
