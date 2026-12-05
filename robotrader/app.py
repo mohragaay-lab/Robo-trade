@@ -35,7 +35,7 @@ def run_at() -> tuple[int, int]:
 TOKEN = secrets.token_urlsafe(24)
 SERVER = {"srv": None}
 LOCK = threading.Lock()
-BUSY = {"what": None}
+BUSY = {"what": None, "detail": None}
 
 
 def client_factory():
@@ -304,7 +304,7 @@ def status() -> dict:
         "keys": keys_set(), "trading_id": (tid[:2] + "•••" + tid[-2:]) if keys_set() else "", "key_days_left": key_days,
         "paper": s.paper, "budget": s.budget, "max_order": s.max_order, "max_day": s.max_day,
         "robo": robo, "robo_error": robo_err, "stocks": stocks, "stopped": trader.STOP.exists(),
-        "busy": BUSY["what"], "next_run": next_run_text(st), "last_check": st.get("last_check"),
+        "busy": BUSY["what"], "busy_detail": BUSY.get("detail"), "next_run": next_run_text(st), "last_check": st.get("last_check"),
         "today": st.get("today", {}), "snapshot": st.get("snapshot"), "events": list(reversed(st.get("events", [])))[:40],
         "pending_robo": st.get("pending_robo"), "budget_set": bool(st.get("budget_set")), "trades_count": len(st.get("trades", [])),
         "run_time": "%02d:%02d" % run_at(), "history_date": st.get("history_date"), "has_prices": trader.PRICES.exists(),
@@ -545,7 +545,16 @@ class Handler(BaseHTTPRequestHandler):
                 st = trader.load_state()
                 try:
                     with client_factory() as c:
-                        rows = trader.D.update_history(c, trader.D.load_stocks(s.stocks_file), trader.PRICES, s.history_years, log=lambda *_: None)
+                        syms = trader.D.load_stocks(s.stocks_file)
+                        if b.get("all"):
+                            listed = sorted({x.symbol.strip().upper() for x in c.list_by_class("LocalSecurity_IN") if x.symbol and x.symbol.strip()})
+                            syms = syms + [x for x in listed if x not in syms]
+                        done = [0]
+                        def prog(*_):
+                            done[0] += 1
+                            BUSY["detail"] = f"{done[0]}/{len(syms)}"
+                        BUSY["detail"] = f"0/{len(syms)}"
+                        rows = trader.D.update_history(c, syms, trader.PRICES, s.history_years, log=prog)
                     st = trader.load_state()
                     st["history_date"] = trader.now_cairo().date().isoformat()
                     where = ""
@@ -560,6 +569,7 @@ class Handler(BaseHTTPRequestHandler):
                 finally:
                     trader.save_state(st)
                     BUSY["what"] = None
+                    BUSY["detail"] = None
             threading.Thread(target=job, daemon=True).start()
             return {"ok": True}
         return {"ok": False, "msg": "Unknown action."}
