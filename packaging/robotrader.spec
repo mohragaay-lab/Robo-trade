@@ -12,7 +12,6 @@ a = Analysis(
     datas=[
         (str(ROOT / "robotrader" / "dashboard.html"), "robotrader"),
         (str(ROOT / ".env.example"), "defaults"),
-        (str(ROOT / "stocks.txt"), "defaults"),
         *younit_datas,
     ],
     hiddenimports=hidden + ["pystray._win32", "PIL._tkinter_finder"],
@@ -23,9 +22,9 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, [],
     exclude_binaries=True,
-    name="Robo Trader",
-    icon=str(ROOT / "packaging" / "robotrader.ico"),
+    name="Mo Green",
+    icon=str(ROOT / "packaging" / "mogreen.ico"),
     console=False,
     version=None,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="Robo Trader")
+coll = COLLECT(exe, a.binaries, a.datas, name="Mo Green")

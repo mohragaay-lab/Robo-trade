@@ -20,40 +20,54 @@ def load_stocks(path: Path) -> list[str]:
     return out
 
 
-def read_csv(path: Path) -> dict[str, dict[str, float]]:
-    rows: dict[str, dict[str, float]] = {}
+def _f(x):
+    try:
+        v = float(x)
+        return v if v == v else None
+    except (TypeError, ValueError):
+        return None
+
+
+def read_csv(path: Path) -> dict[str, dict[str, tuple]]:
+    """{SYM: {date: (close, high, low, volume)}}; older files with only Close give None for the rest."""
+    rows: dict[str, dict[str, tuple]] = {}
     if not path.exists():
         return rows
     with path.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            try:
-                rows.setdefault(r["Symbol"], {})[r["Date"]] = float(r["Close"])
-            except (KeyError, ValueError):
+            c = _f(r.get("Close"))
+            if not c or c <= 0 or not r.get("Symbol") or not r.get("Date"):
                 continue
+            rows.setdefault(r["Symbol"], {})[r["Date"]] = (c, _f(r.get("High")), _f(r.get("Low")), _f(r.get("Volume")))
     return rows
 
 
-def write_csv(path: Path, rows: dict[str, dict[str, float]]) -> None:
+def write_csv(path: Path, rows: dict[str, dict[str, tuple]]) -> None:
     tmp = path.with_suffix(".tmp")
+    fmt = lambda x: "" if x is None else (int(x) if float(x).is_integer() else x)
     with tmp.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["Date", "Symbol", "Close"])
+        w.writerow(["Date", "Symbol", "Close", "High", "Low", "Volume"])
         for sym in sorted(rows):
             for d in sorted(rows[sym]):
-                w.writerow([d, sym, rows[sym][d]])
+                x = rows[sym][d]
+                if not isinstance(x, (tuple, list)):
+                    x = (x, None, None, None)
+                w.writerow([d, sym, x[0], fmt(x[1]), fmt(x[2]), fmt(x[3])])
     tmp.replace(path)
 
 
-def update_history(client, symbols: list[str], path: Path, years: int, log=print) -> dict[str, dict[str, float]]:
-    """Fetch daily closes for each approved stock. Only the missing days are fetched after the first time."""
+def update_history(client, symbols: list[str], path: Path, years: int, log=print) -> dict:
+    """Fetch daily close, high, low and volume for each stock. Only the missing days are fetched after the first time."""
     from younit import ChartPeriod  # imported here so tests can run without the SDK
 
     rows = read_csv(path)
     today = date.today()
     for n, sym in enumerate(symbols):
         have = rows.get(sym, {})
+        complete = bool(have) and all(v[3] is not None for v in have.values())
         start = (max(date.fromisoformat(max(have)) - timedelta(days=10), today - timedelta(days=365 * years))
-                 if have else today - timedelta(days=365 * years))
+                 if complete else today - timedelta(days=365 * years))
         try:
             candles = client.historical_prices(sym, period=ChartPeriod.DAY, date_from=str(start), date_to=str(today))
         except Exception as exc:  # one bad symbol should not stop the rest
@@ -62,7 +76,9 @@ def update_history(client, symbols: list[str], path: Path, years: int, log=print
         got = 0
         for c in candles:
             if c.timestamp and c.close and c.close > 0:
-                rows.setdefault(sym, {})[c.timestamp.date().isoformat()] = float(c.close)
+                vol = getattr(c, "volume", None)
+                rows.setdefault(sym, {})[c.timestamp.date().isoformat()] = (
+                    float(c.close), _f(getattr(c, "high", None)), _f(getattr(c, "low", None)), None if vol is None else float(vol))
                 got += 1
         log(f"  {sym}: {got} days")
         if n < len(symbols) - 1:
@@ -71,17 +87,10 @@ def update_history(client, symbols: list[str], path: Path, years: int, log=print
     return rows
 
 
-def to_data(rows: dict[str, dict[str, float]], symbols: list[str]) -> dict:
-    """Same shape as the website: aligned dates, closes carried forward over gaps."""
-    syms = [s for s in symbols if rows.get(s)]
-    dates = sorted({d for s in syms for d in rows[s]})
-    close = {}
-    for s in syms:
-        last = None
-        col = []
-        for d in dates:
-            if d in rows[s]:
-                last = rows[s][d]
-            col.append(last)
-        close[s] = col
-    return {"symbols": syms, "dates": dates, "close": close}
+def to_data(rows: dict, symbols: list[str]) -> dict:
+    """Same shape as the website engine: aligned dates, prices carried over days without trades."""
+    from . import engine
+    keep = {s: rows[s] for s in symbols if rows.get(s)}
+    if not keep:
+        return {"symbols": [], "dates": [], "close": {}, "high": {}, "low": {}, "volume": {}, "hasVol": False}
+    return engine.from_rows(keep)

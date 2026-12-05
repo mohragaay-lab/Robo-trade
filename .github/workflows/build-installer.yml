@@ -1,4 +1,4 @@
-# Builds RoboTrader-Setup.exe on a Windows machine every time the code changes.
+# Builds MoGreen-Setup.exe on a Windows machine every time the code changes.
 # Download it from the run's "Artifacts" section, or from Releases when you push a tag like v0.1.0.
 name: Build Windows installer
 
@@ -26,10 +26,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install . pyinstaller pystray pillow
 
-      - name: Check the engine still matches the website (parity test needs Node)
-        shell: bash
-        run: |
-          if [ -f tests/website_engine.html ]; then python tests/test_parity.py tests/website_engine.html; else echo "website copy not in repo, skipped"; fi
+      - name: Check the engine still matches the website (needs Node)
+        run: python tests/test_parity2.py 40
 
       - name: Build the app folder
         run: pyinstaller --noconfirm packaging/robotrader.spec
@@ -37,7 +35,7 @@ jobs:
       - name: Check EFG's signer is inside the app
         shell: bash
         run: |
-          find "dist/Robo Trader" -name "younit-signer.exe" | grep -q . && echo "signer included"
+          find "dist/Mo Green" -name "younit-signer.exe" | grep -q . && echo "signer included"
 
       - name: Build the installer
         shell: pwsh
@@ -49,11 +47,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RoboTrader-Setup
-          path: dist/RoboTrader-Setup.exe
+          name: MoGreen-Setup
+          path: dist/MoGreen-Setup.exe
 
       - name: Publish a release (only for version tags)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/RoboTrader-Setup.exe
+          files: dist/MoGreen-Setup.exe

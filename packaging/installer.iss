@@ -1,6 +1,6 @@
-; Inno Setup script: turns the PyInstaller folder into "RoboTrader-Setup.exe".
+; Inno Setup script: turns the PyInstaller folder into "MoGreen-Setup.exe".
 ; Installs for the current user only (no administrator rights needed).
-#define AppName "Robo Trader"
+#define AppName "Mo Green"
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
@@ -9,48 +9,54 @@
 AppId={{6C3E2A7B-5B9E-4C2A-9E61-7A1F0F2D8B11}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=Trading Lab
-DefaultDirName={localappdata}\Programs\Robo Trader
-DefaultGroupName=Robo Trader
+AppPublisher=Mo Green
+DefaultDirName={localappdata}\Programs\Mo Green
+DefaultGroupName=Mo Green
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=RoboTrader-Setup
-SetupIconFile=robotrader.ico
-UninstallDisplayIcon={app}\Robo Trader.exe
+OutputBaseFilename=MoGreen-Setup
+SetupIconFile=mogreen.ico
+UninstallDisplayIcon={app}\Mo Green.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
 
 [Tasks]
-Name: "startup"; Description: "Start Robo Trader when I log in to Windows (recommended, so it never misses a trading day)"; Flags: checkedonce
+Name: "startup"; Description: "Start Mo Green when I log in to Windows (recommended, so it never misses a trading day)"; Flags: checkedonce
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: checkedonce
 
 [Files]
-Source: "..\dist\Robo Trader\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\Mo Green\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[InstallDelete]
+Type: files; Name: "{userdesktop}\Robo Trader.lnk"
+Type: files; Name: "{app}\Robo Trader.exe"
 
 [Icons]
-Name: "{group}\Robo Trader"; Filename: "{app}\Robo Trader.exe"
-Name: "{userdesktop}\Robo Trader"; Filename: "{app}\Robo Trader.exe"; Tasks: desktopicon
+Name: "{group}\Mo Green"; Filename: "{app}\Mo Green.exe"
+Name: "{userdesktop}\Mo Green"; Filename: "{app}\Mo Green.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Robo Trader"; ValueData: """{app}\Robo Trader.exe"" --no-browser"; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Mo Green"; ValueData: """{app}\Mo Green.exe"" --no-browser"; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "Robo Trader"; Flags: deletevalue
 
 [Run]
-Filename: "{app}\Robo Trader.exe"; Description: "Open Robo Trader now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Mo Green.exe"; Description: "Open Mo Green now"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "taskkill"; Parameters: "/IM ""Robo Trader.exe"" /F"; Flags: runhidden; RunOnceId: "KillApp"
+Filename: "taskkill"; Parameters: "/IM ""Mo Green.exe"" /F"; Flags: runhidden; RunOnceId: "KillApp"
 
 ; Your settings, robo and history stay in %LOCALAPPDATA%\RoboTrader when you uninstall or update.
 
 [Code]
-// Close a running Robo Trader before copying files, so updates never stop at "unable to close applications".
+// Close a running Mo Green (or the older Robo Trader) before copying files, so updates never stop at "unable to close applications".
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;
 begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM "Mo Green.exe" /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM "Robo Trader.exe" /F', '', SW_HIDE, ewWaitUntilTerminated, Code);
   Sleep(800);
   Result := '';

@@ -1,6 +1,6 @@
-"""The installed Windows app: dashboard and daily robo in the background, with an icon by the clock.
+"""The installed Windows app: Mo Green's screens and daily trading in the background, with an icon by the clock.
 
-No black window. Right-click the icon for: Open dashboard, Stop the robo, Resume, Quit.
+No black window. Right-click the icon for: Open Mo Green, Stop trading, Resume, Quit.
 """
 from __future__ import annotations
 
@@ -21,16 +21,15 @@ def _port_busy(port: int) -> bool:
 
 
 def icon_image(size: int = 64):
-    """The Robo Trader face: a green robot head with an antenna (same as the website logo)."""
+    """The Mo Green logo: a green rounded square with a rising line (same as the builder and the screens)."""
     from PIL import Image, ImageDraw
     k = size / 40
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.line([(20 * k, 3 * k), (20 * k, 11 * k)], fill=(20, 20, 20, 255), width=max(2, int(3 * k)))
-    d.ellipse([17 * k, 1 * k, 23 * k, 7 * k], fill=(0, 200, 5, 255))
-    d.rounded_rectangle([4 * k, 10 * k, 36 * k, 36 * k], radius=10 * k, fill=(0, 200, 5, 255))
-    for cx in (14, 26):
-        d.ellipse([(cx - 4) * k, 19 * k, (cx + 4) * k, 27 * k], fill=(0, 0, 0, 255))
+    d.rounded_rectangle([0, 0, 40 * k - 1, 40 * k - 1], radius=11 * k, fill=(0, 200, 5, 255))
+    w = max(2, int(3.4 * k))
+    d.line([(8 * k, 27 * k), (16 * k, 19 * k), (21 * k, 23 * k), (31 * k, 12 * k)], fill=(0, 0, 0, 255), width=w, joint="curve")
+    d.line([(25 * k, 12 * k), (31 * k, 12 * k), (31 * k, 18 * k)], fill=(0, 0, 0, 255), width=w, joint="curve")
     return img
 
 
@@ -41,7 +40,7 @@ def main(argv: list[str]) -> int:
     if sys.stdout is None or getattr(sys, "frozen", False):  # windowed app: write output to a log file
         f = open(logs / "app.log", "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = f
-    print(f"\n--- Robo Trader started {time.strftime('%Y-%m-%d %H:%M:%S')} · data folder {config.HOME}")
+    print(f"\n--- Mo Green started {time.strftime('%Y-%m-%d %H:%M:%S')} · data folder {config.HOME}")
 
     from . import app
     url = f"http://127.0.0.1:{app.PORT}/"
@@ -63,24 +62,24 @@ def main(argv: list[str]) -> int:
         webbrowser.open(url)
 
     def stop(icon, item):
-        app.stop_robo("the tray icon")
-        icon.notify("Robo stopped. It will not trade until you press Resume.", "Robo Trader")
+        app.stop_trading("the tray icon")
+        icon.notify("Mo Green stopped. It will not trade until you press Resume.", "Mo Green")
 
     def resume(icon, item):
-        app.resume_robo()
-        icon.notify("Robo resumed.", "Robo Trader")
+        app.resume_trading()
+        icon.notify("Mo Green resumed.", "Mo Green")
 
     def quit_app(icon, item):
         icon.stop()
 
     menu = pystray.Menu(
-        pystray.MenuItem("Open dashboard", open_dash, default=True),
-        pystray.MenuItem("Stop the robo", stop, visible=lambda item: not app.trader.STOP.exists()),
-        pystray.MenuItem("Resume the robo", resume, visible=lambda item: app.trader.STOP.exists()),
+        pystray.MenuItem("Open Mo Green", open_dash, default=True),
+        pystray.MenuItem("Stop trading", stop, visible=lambda item: not app.trader.STOP.exists()),
+        pystray.MenuItem("Resume trading", resume, visible=lambda item: app.trader.STOP.exists()),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("Quit Robo Trader (it will not trade while closed)", quit_app),
+        pystray.MenuItem("Quit Mo Green (it will not trade while closed)", quit_app),
     )
-    pystray.Icon("RoboTrader", icon_image(64), "Robo Trader", menu).run()
+    pystray.Icon("MoGreen", icon_image(64), "Mo Green", menu).run()
     if app.SERVER["srv"]:
         app.SERVER["srv"].shutdown()
     return 0

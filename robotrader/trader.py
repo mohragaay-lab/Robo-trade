@@ -1,4 +1,4 @@
-"""One trading run: read the robo, check its rules on today's prices, ask you, place the orders."""
+"""One trading run: read the user's system, check its rules on today's prices, place the orders."""
 from __future__ import annotations
 
 import json
@@ -52,21 +52,65 @@ def save_state(st: dict) -> None:
 
 
 def load_robo(path: Path) -> dict:
+    """The user's trading system, as saved by the Mo Green builder (kind 'mogreen-system')."""
     if not path.exists():
-        raise SystemExit("No robo yet. On the Trading Lab website, open Test and press 'Download only this robo': "
-                         "the app finds it in your Downloads folder by itself.")
+        raise SystemExit("No trading system yet. Build one in the Mo Green builder: the app picks it up by itself.")
     try:
         r = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as exc:
-        raise SystemExit(f"{path.name} is not valid. Copy it again from the website. ({exc})")
-    for k in ("universe", "buy", "sells", "sellPar", "wait", "limits", "vision"):
-        if k not in r:
-            raise SystemExit(f"{path.name} is missing '{k}'. Copy it again from the website.")
-    if not r["buy"].get("k"):
-        raise SystemExit("This robo has no buy rule. Finish it on the website first.")
-    r["limits"].setdefault("stop", 0)
-    r["wait"].setdefault("market", "none")
+        raise SystemExit(f"{path.name} is not valid. Send it again from the builder. ({exc})")
+    if r.get("kind") != "mogreen-system":
+        raise SystemExit("This file is from the old Trading Lab. Build your system again in the Mo Green builder.")
+    errs = engine_validate(r)
+    if errs:
+        raise SystemExit("This system has a problem: " + "; ".join(errs[:3]))
     return r
+
+
+def engine_validate(r: dict) -> list[str]:
+    """Same checks as the website: every indicator, output and setting must be known."""
+    errs = []
+    ops = (">", "<", ">=", "<=", "crosses_above", "crosses_below")
+
+    def op(o, where):
+        if isinstance(o, (int, float)) and not isinstance(o, bool):
+            return
+        d = engine.IND.get(o.get("ind")) if isinstance(o, dict) else None
+        if not d:
+            errs.append(f"{where}: unknown indicator")
+            return
+        if d.get("outs") and o.get("out") and o["out"] not in d["outs"]:
+            errs.append(f"{where}: {o['ind']} has no output {o['out']}")
+        for k in o:
+            if k not in ("ind", "out", "of") and k not in d["p"]:
+                errs.append(f"{where}: {o['ind']} has no setting {k}")
+
+    def cond(c, where):
+        if not isinstance(c, dict):
+            errs.append(f"{where}: empty rule")
+            return
+        if c.get("all") or c.get("any"):
+            for x in c.get("all") or c.get("any"):
+                cond(x, where)
+            return
+        if c.get("not"):
+            cond(c["not"], where)
+            return
+        if c.get("op") not in ops:
+            errs.append(f"{where}: unknown comparison")
+        op(c.get("a"), where)
+        op(c.get("b"), where)
+
+    if not r.get("entry"):
+        errs.append("no buy rule")
+    else:
+        cond(r["entry"], "buy rule")
+    for k, w in (("exit", "sell rule"), ("marketExit", "market exit")):
+        if r.get(k):
+            cond(r[k], w)
+    if (r.get("rank") or {}).get("by"):
+        op(r["rank"]["by"], "ranking")
+    return errs
 
 
 # ------------------------------------------------------------------ plan
@@ -100,35 +144,50 @@ def _tick(x: float) -> float:
     return math.floor(x * 100 + 1e-9) / 100
 
 
-def build_plan(client, s: Settings, state: dict, log=print, refresh_history=True) -> Plan:
+def universe_of(system: dict, rows: dict) -> list[str]:
+    u = system.get("universe") or {}
+    syms = sorted(rows)
+    if u.get("mode") == "list":
+        syms = [x for x in (u.get("symbols") or []) if x in rows]
+    return syms
+
+
+def build_plan(client, s: Settings, state: dict, log=print, refresh_history=False) -> Plan:
     robo = load_robo(s.robo_file)
-    stocks = D.load_stocks(s.stocks_file)
     today = now_cairo().date().isoformat()
-
-    if refresh_history and state.get("history_date") != today:
-        log("Updating price history from your broker…")
-        rows = D.update_history(client, stocks, PRICES, s.history_years, log)
-        state["history_date"] = today
-    else:
-        rows = D.read_csv(PRICES)
+    rows = D.read_csv(PRICES)
+    if not rows:
+        raise SystemExit("No price history yet. Open Settings and press 'Download all EGX prices'.")
+    held_meta = state.setdefault("meta", {})
+    stocks = sorted(set(universe_of(robo, rows)) | {x for x in held_meta if x in rows})
     data = D.to_data(rows, stocks)
-    if len(data["dates"]) < 210:
-        raise SystemExit("Not enough price history yet (the rules need about 200 trading days). Run: robotrader prices")
+    if len(data["dates"]) < 60:
+        raise SystemExit("Not enough price history yet. Open Settings and press 'Download all EGX prices'.")
 
+    # Live prices: only for stocks the robo holds and stocks liquid enough to be bought (saves hundreds of requests).
+    probe = engine.Stepper(robo, data)
+    last = len(data["dates"]) - 1
+    want = [x for x in data["symbols"] if x in held_meta or probe.liquid(x, last)[0]]
     live = {}
-    for sym in data["symbols"]:
+    for sym in want:
         try:
             lp = client.live_price(sym)
             if lp.last and lp.last > 0:
                 live[sym] = lp
         except Exception as exc:
             log(f"  {sym}: no live price ({type(exc).__name__})")
-    if data["dates"][-1] < today and live:  # today's daily candle only appears tomorrow, so add today's price
+    if data["dates"][-1] < today and live:
+        # Today's daily candle only appears tomorrow, so today's row is the live price. Today's volume is not known
+        # yet, so yesterday's volume stands in for it (liquidity uses the last 20 days).
         data["dates"].append(today)
         for sym in data["symbols"]:
-            data["close"][sym].append(live[sym].last if sym in live else data["close"][sym][-1])
+            c = live[sym].last if sym in live else data["close"][sym][-1]
+            data["close"][sym].append(c)
+            data["high"][sym].append(c)
+            data["low"][sym].append(c)
+            data["volume"][sym].append(data["volume"][sym][-1])
     i = len(data["dates"]) - 1
-    rules = engine.to_rules(robo, data, i)
+    freq = engine.normalize(robo)["check"]
 
     # What the robo already holds: only stocks it bought itself (kept in state['meta']).
     stock_pos, _ = client.positions_split()
@@ -137,7 +196,7 @@ def build_plan(client, s: Settings, state: dict, log=print, refresh_history=True
     for sym in list(meta):
         if sym not in held:
             del meta[sym]
-    book = engine.Book(cash=0.0)
+    book = engine.Book(0.0)
     managed_value = 0.0
     for sym, m in meta.items():
         if sym not in data["close"]:
@@ -147,21 +206,21 @@ def build_plan(client, s: Settings, state: dict, log=print, refresh_history=True
         entry = p.average_price or m["entry"]
         since = [x for d, x in zip(data["dates"], data["close"][sym]) if d >= m["date"] and x]
         peak = max([m.get("peak", entry)] + since)
-        book.pos[sym] = engine.Pos(qty=p.quantity, entry=entry, cost=p.quantity * entry, last=price, peak=peak, date=m["date"])
+        book.pos[sym] = engine.Pos(p.quantity, entry, p.quantity * entry, price, peak, m["date"])
         managed_value += p.quantity * price
     try:
-        buying_power = client.buying_power(stocks[0]).buying_power
+        buying_power = client.buying_power(data["symbols"][0]).buying_power
     except Exception:
         buying_power = client.portfolio().total_cash
     book.cash = max(0.0, min(buying_power, s.budget - managed_value))
 
-    plan = Plan(robo=robo, today=today, check_day=engine.is_check_day(rules["freq"], state.get("last_check"), today),
+    plan = Plan(robo=robo, today=today, check_day=engine.is_check_day(freq, state.get("last_check"), today),
                 cash=book.cash, managed_value=managed_value)
-    run = engine.Stepper(rules, data)
+    run = engine.Stepper(robo, data)
     run.update_marks(book, i)
     run.stops(book, i)
     if plan.check_day:
-        prev = i - 1 if rules["freq"] == "daily" else (data["dates"].index(state["last_check"]) if state.get("last_check") in data["dates"] else -1)
+        prev = i - 1 if freq == "daily" else (data["dates"].index(state["last_check"]) if state.get("last_check") in data["dates"] else -1)
         run.check(book, i, prev)
 
     # Turn the engine's decisions into whole-share limit orders.
@@ -197,7 +256,7 @@ def build_plan(client, s: Settings, state: dict, log=print, refresh_history=True
             plan.notes.append(f"{sym}: buy of about {amt:,.0f} EGP is below the {s.min_order:,.0f} EGP minimum, skipped.")
             continue
         plan.orders.append(Order("BUY", sym, qty, limit, why))
-    plan.orders = safety_filter(plan, s, state, stocks, live)
+    plan.orders = safety_filter(plan, s, state, data["symbols"], live)
     return plan
 
 
@@ -213,7 +272,7 @@ def safety_filter(plan: Plan, s: Settings, state: dict, stocks: list[str], live:
         lp = live.get(o.sym)
         why_not = None
         if o.sym not in stocks:
-            why_not = "not on your approved list"
+            why_not = "not in your system's list of stocks"
         elif (o.sym, o.side) in done_sides:
             why_not = "already traded today"
         elif (o.sym, "BUY" if o.side == "SELL" else "SELL") in done_sides:
@@ -237,8 +296,8 @@ def safety_filter(plan: Plan, s: Settings, state: dict, stocks: list[str], live:
 
 
 def describe(plan: Plan, s: Settings) -> str:
-    name = plan.robo.get("name") or "Your robo"
-    head = f"🤖 {name} · {plan.today} · {'PAPER (no real money)' if s.paper else 'REAL MONEY'}"
+    name = plan.robo.get("name") or "Your system"
+    head = f"Mo Green · {name} · {plan.today} · {'PAPER (no real money)' if s.paper else 'REAL MONEY'}"
     lines = [head]
     if plan.orders:
         for o in plan.orders:
@@ -246,7 +305,7 @@ def describe(plan: Plan, s: Settings) -> str:
             lines.append(f"• {verb} {o.qty:,} {o.sym} at {'up to' if o.side == 'BUY' else 'at least'} {o.limit:,.2f} ≈ {o.value:,.0f} EGP ({o.why})")
     else:
         lines.append("No trades today." if plan.check_day else "Not a check day; only stop rules were checked. No trades.")
-    lines.append(f"Robo holdings ≈ {plan.managed_value:,.0f} EGP · cash it may use ≈ {plan.cash:,.0f} EGP")
+    lines.append(f"System holdings ≈ {plan.managed_value:,.0f} EGP · cash it may use ≈ {plan.cash:,.0f} EGP")
     lines += [f"Note: {n}" for n in plan.notes]
     return "\n".join(lines)
 

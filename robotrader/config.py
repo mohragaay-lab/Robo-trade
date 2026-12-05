@@ -29,7 +29,7 @@ def _bootstrap(home: Path) -> None:
     """First start of the installed app: create the data folder with the default files."""
     home.mkdir(parents=True, exist_ok=True)
     bundle = Path(getattr(sys, "_MEIPASS", CODE)) / "defaults"
-    for name in (".env.example", "stocks.txt"):
+    for name in (".env.example",):
         src = bundle / name
         if src.exists() and not (home / name).exists():
             shutil.copy(src, home / name)

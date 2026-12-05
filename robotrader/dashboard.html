@@ -3,156 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robo Trader</title>
+<title>Mo Green</title>
 <style>
-/* Same look as the Trading Lab website: white, black, one market green, red-orange for losses. System fonts only (works offline). */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--soft:light-dark(#f3f6f4,#121414);--card:light-dark(#fff,#0b0c0c);--ink:light-dark(#0b0b0b,#f5f5f5);--mute:light-dark(#5f6368,#a3a7ab);--line:light-dark(#e3e6e4,#26292a);--g:#00c805;--gd:light-dark(#008f04,#3ddc3f);--gs:light-dark(#e6f9e7,#0d2a0e);--r:#ff5000;--rd:light-dark(#d64200,#ff7a3d)}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif}
-h1,h2,h3{margin:0;line-height:1.15}h2{font-size:22px}h3{font-size:17px}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}.note{font-size:14px;color:var(--mute)}
-.top{border-bottom:1.5px solid var(--line)}.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:12px;flex-wrap:wrap}
-.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-weight:800;font-size:14px}.paper{background:var(--gs);color:var(--gd)}.real{background:var(--r);color:#fff}
+/* Mo Green: white (black in dark mode), one market green, red-orange only for losses. System fonts (works offline).
+   One question per screen while setting up; one calm home screen once live. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--soft:light-dark(#f3f6f4,#121414);--card:light-dark(#fff,#0b0c0c);--ink:light-dark(#0b0b0b,#f5f5f5);--mute:light-dark(#5f6368,#a3a7ab);--line:light-dark(#e3e6e4,#26292a);--g:#00c805;--gd:light-dark(#008f04,#3ddc3f);--gs:light-dark(#e6f9e7,#0d2a0e);--r:#ff5000;--rd:light-dark(#d64200,#ff7a3d);--rs:light-dark(#fff0e8,#2a1206)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.15}h1{font-size:34px}h2{font-size:24px}h3{font-size:17px}p{margin:.45em 0}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}.note{font-size:14px;color:var(--mute)}
+.top{border-bottom:1.5px solid var(--line)}.top .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:12px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px}.brand svg{width:32px;height:32px}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
-.btn{min-height:46px;padding:8px 20px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:800}.btn.pri{background:var(--g);border-color:var(--g);color:#000}.btn.red{background:var(--r);border-color:var(--r);color:#fff}.btn.ghost{border-color:var(--line)}.btn:disabled{opacity:.45}
-input,textarea,select{min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);width:100%}textarea{min-height:120px;font-family:Consolas,monospace;font-size:13px}
+.btn{min-height:48px;padding:8px 22px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:800}.btn.pri{background:var(--g);border-color:var(--g);color:#000}.btn.red{background:var(--r);border-color:var(--r);color:#fff}.btn.ghost{border-color:var(--line)}.btn.sm{min-height:38px;padding:4px 14px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);width:100%}textarea{min-height:110px;font-family:Consolas,monospace;font-size:13px}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
-.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.hero .grow{flex:1 1 240px}.status{font-weight:800;font-size:18px;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}.stat{padding:14px;border-radius:14px;background:var(--soft)}.stat b{display:block;font-size:22px}.stat span{font-size:14px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}th{font-size:12px;color:var(--mute)}.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-.up{color:var(--gd)}.down{color:var(--rd)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{display:block;font-weight:700;font-size:15px;margin-top:14px}label input,label select{margin-top:6px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px;margin-top:16px}
+.step{max-width:560px;margin:40px auto 0}.step .lead{font-size:18px;color:var(--mute)}.step .why{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px}
+.progress{height:6px;background:var(--line);border-radius:3px;margin-bottom:26px;overflow:hidden}.progress i{display:block;height:100%;background:var(--g);border-radius:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mt{margin-top:18px}
+.msg{font-size:14px;margin-top:10px;min-height:1.4em}.msg.err{color:var(--rd)}.msg.ok{color:var(--gd)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;transition:width .2s}
+.rules{list-style:none;margin:12px 0;padding:0}.rules li{padding:10px 14px;border-radius:14px;background:var(--soft);margin:6px 0}
+.live{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.dot{width:14px;height:14px;border-radius:50%;background:var(--g);box-shadow:0 0 0 6px var(--gs)}.dot.off{background:var(--r);box-shadow:0 0 0 6px var(--rs)}.dot.idle{background:var(--mute);box-shadow:0 0 0 6px var(--soft)}
+.status{font-weight:800;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:14px;border-radius:14px;background:var(--soft)}.stat b{display:block;font-size:22px;direction:ltr;unicode-bidi:isolate}.stat span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}th{font-size:12px;color:var(--mute)}.num{text-align:end;font-variant-numeric:tabular-nums;direction:ltr}
+.up{color:var(--gd)}.down{color:var(--rd)}
 .ev{padding:10px 12px;border-radius:12px;background:var(--soft);margin-top:8px;white-space:pre-wrap;font-size:14px;border-inline-start:4px solid var(--line)}.ev.trade{border-color:var(--g)}.ev.error{border-color:var(--r)}.ev.warn{border-color:#ffb800}.ev small{display:block;color:var(--mute)}
-.steps{margin:8px 0 0;padding-inline-start:22px;line-height:1.7}.steps li{margin:4px 0}
-.warnbox{padding:14px;border-radius:14px;background:#fff4e5;color:#5a3a00;margin-top:16px}@media(prefers-color-scheme:dark){.warnbox{background:#3a2a10;color:#ffd99a}}
-label{display:block;font-weight:700;font-size:14px;margin-top:12px}label input,label textarea,label select{margin-top:4px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-pre{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:12px;font-size:14px}
+.banner{padding:14px 16px;border-radius:14px;margin-top:16px;background:var(--rs)}.banner.g{background:var(--gs)}
+.tabs{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}.tabs button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 16px;font-weight:700}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.check i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--g);color:#000;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
 details>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
-.msg{font-size:14px;margin-top:8px}.svgf{direction:ltr}
-.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}.tabs button{min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.banner{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:var(--gs);margin-top:16px;border:1.5px solid var(--g)}
-.chart{width:100%;height:auto;display:block;margin-top:12px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:6px}.legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
-.scroll{overflow-x:auto}
+.big{font-size:34px;font-weight:800;direction:ltr;unicode-bidi:isolate}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px;margin-inline-end:8px}@keyframes sp{to{transform:rotate(360deg)}}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);flex-wrap:wrap}.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-inline-end:6px}
+.ltr{direction:ltr;unicode-bidi:isolate}[hidden]{display:none!important}svg{direction:ltr}
+footer{padding:30px 0;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><line x1="20" y1="3" x2="20" y2="10" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="4" r="3" fill="#00c805"/><rect x="5" y="10" width="30" height="24" rx="9" fill="#00c805"/><circle cx="14" cy="22" r="3.5" fill="#000"/><circle cx="26" cy="22" r="3.5" fill="#000"/></svg>Robo Trader</div>
-  <div class="row"><span id="modePill"></span><button class="btn ghost" id="langBtn" style="min-height:40px;padding:4px 14px"></button></div>
-</div></header>
-<main class="wrap" id="app" style="padding-bottom:60px"><p class="note" style="margin-top:20px">…</p></main>
+<div class="top"><div class="wrap"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#00c805"/><path d="M8 27 L16 19 L21 23 L31 12" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 12 H31 V18" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mo Green</div>
+<div class="row"><span id="who" class="note"></span><button class="btn ghost sm" id="langBtn"></button></div></div></div>
+<main class="wrap" id="app"></main>
+<footer class="wrap" id="foot"></footer>
 <script>
-{
-const TOKEN='__TOKEN__';const $=id=>document.getElementById(id);
+const TOKEN='__TOKEN__';
+let lang='ar';try{lang=localStorage.getItem('mg-lang')||'ar'}catch(e){}
+let SESSION=null;try{SESSION=sessionStorage.getItem('mg-s')}catch(e){}
+const $=id=>document.getElementById(id),t=(en,ar)=>lang==='ar'?ar:en;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let lang='ar';try{lang=localStorage.getItem('rt-lang')||'ar'}catch(e){}
-const t=(en,ar)=>lang==='ar'?ar:en;const iso=s=>'⁦'+s+'⁩';
-const egp=v=>iso(lang==='ar'?Math.round(v||0).toLocaleString('en-US')+' ج.م':'EGP '+Math.round(v||0).toLocaleString('en-US'));
-let S=null,P=null,openSet=false,planText='',tab='overview';
-async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Token':TOKEN},body:JSON.stringify(body||{})});return r.json()}
-async function load(){try{S=await (await fetch('/api/status')).json();if(tab!=='overview'&&S.keys&&S.robo){try{P=await (await fetch('/api/performance')).json()}catch(e){}}render()}catch(e){$('app').innerHTML=`<div class="card"><b>${t('The Robo Trader program is not running.','برنامج Robo Trader غير مُشغّل.')}</b><p class="note">${t('Double-click “Robo Trader.bat” to start it.','اضغط مرتين على “Robo Trader.bat” لتشغيله.')}</p></div>`}}
-const FACES={sprout:['#00c805','round','dot','leaf'],bolt:['#ffd400','square','visor','bolt'],hoot:['#8b6cff','round','big','ears'],falcon:['#ff5000','tall','sharp','none'],camel:['#d2a868','wide','sleepy','hump'],nile:['#22b8ff','round','dot','ball']};
-function face(k,size){const[c,sh,ey,an]=FACES[k]||FACES.sprout,K='#0b0b0b';const head={round:'<rect x="14" y="22" width="52" height="44" rx="22"',square:'<rect x="14" y="22" width="52" height="44" rx="9"',tall:'<rect x="20" y="16" width="40" height="52" rx="14"',wide:'<rect x="7" y="28" width="66" height="38" rx="16"'}[sh]+` fill="${c}"/>`;const top=sh==='tall'?16:sh==='wide'?28:22;
-  const ant={ball:`<line x1="40" y1="${top}" x2="40" y2="8" stroke="${K}" stroke-width="3"/><circle cx="40" cy="7" r="4.5" fill="${c}" stroke="${K}" stroke-width="2"/>`,leaf:`<line x1="40" y1="${top}" x2="40" y2="10" stroke="${K}" stroke-width="3"/><path d="M40 11 C40 2 50 1 54 4 C50 11 44 12 40 11Z" fill="${c}" stroke="${K}" stroke-width="2"/>`,bolt:`<path d="M44 3 L35 14 L42 14 L37 ${top+1}" fill="none" stroke="${K}" stroke-width="3"/>`,ears:`<path d="M18 ${top+6} L16 8 L30 ${top}Z M62 ${top+6} L64 8 L50 ${top}Z" fill="${c}" stroke="${K}" stroke-width="2"/>`,hump:`<path d="M24 ${top+2} Q34 10 44 ${top+2}" fill="${c}" stroke="${K}" stroke-width="2"/>`,none:''}[an];
-  const ex=sh==='wide'?[29,51]:[30,50],y=sh==='tall'?38:sh==='wide'?42:40;const eyes={dot:`<circle cx="${ex[0]}" cy="${y}" r="4.5" fill="${K}"/><circle cx="${ex[1]}" cy="${y}" r="4.5" fill="${K}"/>`,big:`<circle cx="${ex[0]}" cy="${y}" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${ex[1]}" cy="${y}" r="9" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="${ex[0]+1}" cy="${y+1}" r="4" fill="${K}"/><circle cx="${ex[1]-1}" cy="${y+1}" r="4" fill="${K}"/>`,visor:`<rect x="21" y="${y-6}" width="38" height="12" rx="6" fill="${K}"/>`,sharp:`<path d="M${ex[0]-6} ${y-4} L${ex[0]+6} ${y} L${ex[0]-5} ${y+4}Z M${ex[1]+6} ${y-4} L${ex[1]-6} ${y} L${ex[1]+5} ${y+4}Z" fill="${K}"/>`,sleepy:`<path d="M${ex[0]-6} ${y} Q${ex[0]} ${y+5} ${ex[0]+6} ${y} M${ex[1]-6} ${y} Q${ex[1]} ${y+5} ${ex[1]+6} ${y}" fill="none" stroke="${K}" stroke-width="3"/>`}[ey];
-  const my=sh==='wide'?55:54;return`<svg class="svgf" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">${ant}${head}${eyes}<path d="M33 ${my} Q40 ${my+6} 47 ${my}" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/></svg>`}
-const BUY={trend:r=>t(`Buys when the price is above its ${r.buy.n}-day average`,`يشتري عندما يكون السعر أعلى من متوسط ${r.buy.n} يومًا`),cross:r=>t(`Buys when the ${r.buy.a}-day average is above the ${r.buy.b}-day average`,`يشتري عندما يكون متوسط ${r.buy.a} يومًا أعلى من متوسط ${r.buy.b} يومًا`),momentum:r=>t(`Buys stocks up more than ${r.buy.v}% in 3 months`,`يشتري الأسهم التي ارتفعت أكثر من ${r.buy.v}% في 3 شهور`),dip:()=>t('Buys dips in rising stocks','يشتري الانخفاضات في الأسهم الصاعدة'),bounce:()=>t('Buys after sharp drops','يشتري بعد الهبوط الحاد')};
-const FREQ={daily:['every day','كل يوم'],weekly:['every week','كل أسبوع'],monthly:['every month','كل شهر']};
+const fmt=v=>Math.round(v).toLocaleString('en-US'),egp=v=>v==null?'—':'⁦'+fmt(v)+(lang==='ar'?' ج.م':' EGP')+'⁩';
+const pct=v=>v==null?'—':'⁦'+(v>=0?'+':'')+(v*100).toFixed(1)+'%⁩';
+async function api(p,b={}){try{const r=await fetch(p,{method:'POST',headers:{'Content-Type':'application/json','X-Token':TOKEN,'X-Session':SESSION||''},body:JSON.stringify(b)});const j=await r.json();
+  if(j.locked){SESSION=null;try{sessionStorage.removeItem('mg-s')}catch(e){}screen='signin';render()}return j}catch(e){return{ok:false,msg:t('The program is not responding. Is Mo Green still running?','البرنامج لا يستجيب. هل Mo Green ما زال يعمل؟')}}}
+function setSession(s){SESSION=s;try{sessionStorage.setItem('mg-s',s)}catch(e){}}
+function say(id,ok,text){const el=$(id);if(!el)return;el.className='msg '+(ok?'ok':'err');el.textContent=text||''}
 
-function setupView(){return`<div class="card"><h2>${t('Set up your robo','إعداد الروبو')}</h2><p class="note">${t('Three things, once. Everything stays on this computer.','ثلاثة أشياء فقط، مرة واحدة. كل شيء يبقى على هذا الجهاز.')}</p>
-  <h3 style="margin-top:18px">${S.keys?'✅ ':'1. '}${t('Your broker key','مفتاح شركة الوساطة')}</h3>
-  ${S.keys?`<p class="note">${t('Connected','متصل')} · ${esc(S.trading_id)}</p>`:`<p class="note">${t('Broker: EFG Hermes. Get your key from the EFG ONE website, API Key page.','شركة الوساطة: إي إف جي هيرميس. احصل على المفتاح من موقع EFG ONE، صفحة API Key.')}</p><div class="grid2"><label>Trading ID<input id="fTid" autocomplete="off"></label><label>API key<input id="fKey" type="password" autocomplete="off"></label></div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="setup">${t('Connect','اتصال')}</button><span class="msg" id="mSetup"></span></div>`}
-  <h3 style="margin-top:22px">${S.robo?'✅ ':'2. '}${t('Your robo','الروبو الخاص بك')}</h3>
-  ${S.robo?`<p class="note">${esc(S.robo.name)}</p>`:`<p class="note">${t('On the Trading Lab website, open Test and press “Download only this robo”. The app finds it in your Downloads folder by itself. Or paste it here.','في موقع Trading Lab، افتح «اختبار» واضغط «حمّل الروبو فقط». سيجده التطبيق في مجلد التنزيلات تلقائيًا. أو الصقه هنا.')}</p><textarea id="fRobo" placeholder='{ "name": … }'></textarea><div class="row" style="margin-top:12px"><button class="btn pri" data-act="robo">${t('Save robo','احفظ الروبو')}</button><span class="msg" id="mRobo"></span></div>`}
-  <h3 style="margin-top:22px">${S.budget_set?'✅ ':'3. '}${t('How much money should your robo manage?','كم من المال يديره الروبو؟')}</h3>
-  ${S.budget_set?`<p class="note">${egp(S.budget)}</p>`:`<p class="note">${t('Your robo will only ever use this amount from your account. The rest of your money is never touched. You can change it any time in Settings.','سيستخدم الروبو هذا المبلغ فقط من حسابك، وباقي أموالك لا يلمسها أبدًا. يمكنك تغييره في أي وقت من الإعدادات.')}</p>
-  <div class="row">${[5000,10000,25000,50000].map(v=>`<button class="btn ghost" data-bud="${v}">${egp(v)}</button>`).join('')}</div>
-  <div class="grid2" style="margin-top:10px"><label>${t('Amount (EGP)','المبلغ (ج.م)')}<input id="fBud0" type="number" min="1000" step="500" value="${S.budget}"></label></div>
-  <p class="note">${t('Tip: start small. You are in practice mode first, so no real money moves until you switch to real.','نصيحة: ابدأ بمبلغ صغير. أنت في وضع التجربة أولًا، فلا تتحرك أموال حقيقية حتى تنتقل إلى الوضع الحقيقي.')}</p>
-  <div class="row" style="margin-top:12px"><button class="btn pri" data-act="budget" ${S.keys&&S.robo?'':'disabled'}>${t('Save and start','احفظ وابدأ')}</button><span class="msg" id="mBud"></span></div>`}</div>`}
+let S=null,screen=null,draft={},wiz=0,tab='home',PERF=null;
+const app=$('app');
 
-function dayName(s){if(!s)return'';const d=new Date(s.replace(' ','T'));const n=new Date();const td=new Date(n.getFullYear(),n.getMonth(),n.getDate());const dd=new Date(d.getFullYear(),d.getMonth(),d.getDate());const diff=Math.round((dd-td)/864e5);
-  const day=diff===0?t('today','اليوم'):diff===1?t('tomorrow','غدًا'):d.toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'long'});return `${day} ${s.slice(11,16)}`}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'العربية';
+  $('foot').textContent=t('Mo Green is a tool that runs the rules you chose. It does not recommend stocks or give investment advice. You pay only your broker’s fees. Mo Green works with EFG Hermes accounts and is not affiliated with or endorsed by EFG Hermes or any other broker.',
+    'Mo Green أداة تنفّذ القواعد التي اخترتها أنت. لا يرشّح أسهمًا ولا يقدّم نصائح استثمارية. تدفع فقط رسوم شركة الوساطة. يعمل Mo Green مع حسابات إي إف جي هيرميس، وهو غير تابع لها ولا لأي شركة وساطة أخرى ولا تعتمده أي منها.')}
+$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('mg-lang',lang)}catch(e){}applyLang();render(true)};
 
-function nextSteps(){if((S.trades_count||0)>0)return'';const r=S.robo,n=(r.vision&&r.vision.maxPos)||5;
-  return `<div class="card"><h3>${t('What happens next','ماذا يحدث بعد ذلك')}</h3><ol class="steps">
-  <li>${t(`Your robo wakes up <b>${dayName(S.next_run)}</b> (the market is open Sunday to Thursday).`,`يستيقظ الروبو <b>${dayName(S.next_run)}</b> (البورصة تعمل من الأحد إلى الخميس).`)}</li>
-  <li>${t(`It checks its rules and may buy up to <b>${n} stocks</b>, using no more than <b>${egp(S.budget)}</b> in total.`,`يراجع قواعده وقد يشتري حتى <b>${n} أسهم</b>، دون أن يتجاوز <b>${egp(S.budget)}</b> إجمالًا.`)}</li>
-  <li>${S.paper?t('You are in <b>practice mode</b>: the trades are simulated, no real money moves.','أنت في <b>وضع التجربة</b>: الصفقات محاكاة ولا تتحرك أموال حقيقية.'):t('You are in <b>real mode</b>: orders go to your broker.','أنت في <b>الوضع الحقيقي</b>: الأوامر تُرسل إلى شركة الوساطة.')}</li>
-  <li>${t('You do not need to do anything. Keep this computer on; the app starts with Windows. Check back here to see what it bought.','لا تحتاج إلى فعل أي شيء. اترك الجهاز يعمل، فالتطبيق يبدأ مع ويندوز. ارجع هنا لترى ما اشتراه.')}</li>
-  <li>${t('Curious now? Press <b>“What would it do now?”</b> below to see its plan without placing anything.','فضولي الآن؟ اضغط <b>«ماذا سيفعل الآن؟»</b> بالأسفل لترى خطته دون تنفيذ أي شيء.')}</li></ol></div>`}
+/* ------------------------------------------------ start */
+async function boot(){applyLang();const h=await api('/api/hello');
+  if(h.session&&SESSION){await refresh();return}
+  screen=h.has_account?'signin':'welcome';draft.name=h.name;render()}
+async function refresh(){const s=await api('/api/status');if(!s.ok)return;S=s;$('who').textContent=S.name?t(`Hi, ${S.name}`,`أهلًا، ${S.name}`):'';
+  if(!['golive'].includes(screen)||S.stage==='home')screen=S.stage==='welcome'?'welcome':S.stage;render()}
+setInterval(()=>{if(SESSION&&screen&&!['welcome','name','contact','password','signin','golive'].includes(screen)&&!document.activeElement.matches('input,textarea,select'))refresh()},8000);
 
+function step(n,total,inner){return`<section class="step"><div class="progress" aria-hidden="true"><i style="width:${100*n/total}%"></i></div>${inner}</section>`}
+function render(force){
+  const f={welcome,signin,name:nameS,contact,password,build,system,golive,home}[screen];if(f)app.innerHTML=f();wire()}
 
-function mainView(){const r=S.robo,snap=S.snapshot,today=S.today&&S.today.orders||[];
-  const st=S.stopped?`<span class="down">${t('Stopped. It will not trade.','متوقف. لن يتداول.')}</span>`:S.busy==='prices'?t(`Downloading prices… ${S.busy_detail||''}`,`جارٍ تحميل الأسعار… ${S.busy_detail||''}`):S.busy?t('Working…','يعمل الآن…'):`${t('Next trading check','الفحص القادم')}: ${esc(dayName(S.next_run))}`;
-  const keyWarn=S.key_days_left!=null&&S.key_days_left<=2?`<div class="warnbox"><b>${S.key_days_left<=0?t('Your broker key has expired.','انتهت صلاحية مفتاح شركة الوساطة.'):t(`Your broker key expires in ${S.key_days_left} day(s).`,`ينتهي مفتاح شركة الوساطة خلال ${S.key_days_left} يوم.`)}</b> ${t('Create a new one on your broker’s website (EFG ONE) and paste it here.','أنشئ مفتاحًا جديدًا من موقع شركة الوساطة (EFG ONE) والصقه هنا.')}<div class="grid2" style="margin-top:8px"><input id="fKey2" type="password" placeholder="API key"><button class="btn pri" data-act="newkey">${t('Save new key','احفظ المفتاح الجديد')}</button></div><span class="msg" id="mKey2"></span></div>`:'';
-  const pos=(snap&&snap.positions)||[];
-  const banner=S.pending_robo?`<div class="banner"><div><b>${t('New robo found in Downloads','روبو جديد في التنزيلات')}: ${esc(S.pending_robo.name)}</b><div class="note">${t('Switch to it? Your current holdings stay; the new rules apply from the next run.','هل تريد التبديل إليه؟ أسهمك الحالية تبقى، والقواعد الجديدة تبدأ من التشغيل القادم.')}</div></div><div class="row"><button class="btn pri" data-act="switch">${t('Switch','بدّل')}</button><button class="btn ghost" data-act="keep">${t('Keep current','أبقِ الحالي')}</button></div></div>`:'';
-  const tabs=`<div class="tabs" role="group">${[['overview',t('Overview','نظرة عامة')],['perf',t('Performance','الأداء')],['hist',t('History','السجل')]].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
-  const head=`${keyWarn}${banner}<div class="card hero">${face(r.face,88)}<div class="grow"><h2>${esc(r.name)}</h2><div class="note">${esc((BUY[r.buy.k]||(()=>''))(r))} · ${t('checks','يراجع')} ${esc(FREQ[r.vision.freq][lang==='ar'?1:0])} · ${t('runs at','يعمل الساعة')} ${esc(S.run_time)}</div><div class="status">${st}</div></div>
-    ${S.stopped?`<button class="btn pri" data-act="resume">${t('Resume','استئناف')}</button>`:`<button class="btn red" data-act="stop">${t('Stop the robo','أوقف الروبو')}</button>`}</div>${tabs}`;
-  if(tab==='perf')return head+perfView();if(tab==='hist')return head+histView();
-  return head+nextSteps()+`<div class="stats"><div class="stat"><b>${snap?egp(snap.robo_value):'—'}</b><span>${t('In stocks (robo)','في الأسهم (الروبو)')}</span></div><div class="stat"><b>${snap?egp(snap.robo_cash):'—'}</b><span>${t('Cash it may use','النقد المتاح له')}</span></div><div class="stat"><b>${egp(S.budget)}</b><span>${t('Budget limit','حد الميزانية')}</span></div><div class="stat"><b>${today.length}</b><span>${t('Orders today','أوامر اليوم')}</span></div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3>${t('Holdings','الأسهم المملوكة')}</h3><span class="note">${snap?t('Updated','آخر تحديث')+' '+esc(snap.time):''}</span></div>
-    ${pos.length?`<table><thead><tr><th>${t('Stock','السهم')}</th><th class="num">${t('Shares','الكمية')}</th><th class="num">${t('Avg cost','متوسط التكلفة')}</th><th class="num">${t('Price','السعر')}</th><th class="num">${t('Result','النتيجة')}</th><th>${t('Owner','المالك')}</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${esc(p.sym)}</td><td class="num">${Number(p.qty).toLocaleString('en-US')}</td><td class="num">${(p.avg||0).toFixed(2)}</td><td class="num">${(p.price||0).toFixed(2)}</td><td class="num ${p.pnl_pct>=0?'up':'down'}">${iso((p.pnl_pct>=0?'+':'')+(p.pnl_pct||0).toFixed(1)+'%')}</td><td>${p.robo?t('Robo','الروبو'):t('You (not touched)','أنت (لا يلمسه)')}</td></tr>`).join('')}</tbody></table>`:`<p class="note">${t('Nothing yet. Press “Refresh” to read your account.','لا شيء بعد. اضغط «تحديث» لقراءة الحساب.')}</p>`}
-    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="refresh">${t('Refresh','تحديث')}</button><button class="btn ghost" data-act="plan">${t('What would it do now?','ماذا سيفعل الآن؟')}</button><span class="msg" id="mAct"></span></div>${planText?`<pre>${esc(planText)}</pre>`:''}</div>
-  <div class="card"><h3>${t('Activity','النشاط')}</h3>${S.events.length?S.events.map(e=>`<div class="ev ${esc(e.kind)}"><small>${esc(e.t)}</small>${esc(e.text)}</div>`).join(''):`<p class="note">${t('Nothing has happened yet.','لم يحدث شيء بعد.')}</p>`}</div>
-  <div class="card"><details ${openSet?'open':''} id="setBox"><summary>${t('Settings','الإعدادات')}</summary>
-    <div class="grid2"><label>${t('Daily run time (Cairo)','وقت التشغيل اليومي (القاهرة)')}<input id="fRun" type="time" min="10:30" max="14:00" value="${esc(S.run_time)}"></label>
-    <label>${t('Budget (EGP)','الميزانية (ج.م)')}<input id="fBud" type="number" value="${S.budget}"></label><label>${t('Max per order (EGP)','أقصى أمر (ج.م)')}<input id="fMo" type="number" value="${S.max_order}"></label><label>${t('Max per day (EGP)','أقصى يوميًا (ج.م)')}<input id="fMd" type="number" value="${S.max_day}"></label></div>
-    <div class="row" style="margin-top:12px"><button class="btn pri" data-act="limits">${t('Save','احفظ')}</button><span class="msg" id="mLim"></span></div>
-    <label>${t('Approved stocks (one per line)','الأسهم المعتمدة (سهم في كل سطر)')}<textarea id="fStk">${esc(S.stocks.join('\n'))}</textarea></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="stocks">${t('Save stocks','احفظ الأسهم')}</button><button class="btn ghost" data-act="prices" ${S.busy?'disabled':''}>${t('Update price history','حدّث تاريخ الأسعار')}</button><button class="btn ghost" data-act="pricesall" ${S.busy?'disabled':''}>${t('Download all EGX prices (about 15 min)','حمّل أسعار كل أسهم البورصة (حوالي 15 دقيقة)')}</button><span class="msg" id="mStk"></span></div>
-    <label>${t('Replace the robo (paste from the website)','استبدل الروبو (الصق من الموقع)')}<textarea id="fRobo2"></textarea></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="robo2">${t('Load new robo','حمّل الروبو الجديد')}</button><span class="msg" id="mRobo2"></span></div>
-    <label>${t('New broker key','مفتاح جديد لشركة الوساطة')}<input id="fKey3" type="password" placeholder="API key"></label><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="newkey3">${t('Save key','احفظ المفتاح')}</button><span class="msg" id="mKey3"></span></div>
-    <h3 style="margin-top:22px">${t('Paper or real money','تجريبي أم أموال حقيقية')}</h3>
-    ${S.paper?`<p class="note">${t('Now: PAPER. Real prices, simulated orders. To trade real money, type REAL and press the button. The first real order shows one Windows administrator prompt: choose Yes.','الآن: تجريبي. أسعار حقيقية وأوامر محاكاة. للتداول بأموال حقيقية اكتب REAL واضغط الزر. أول أمر حقيقي سيُظهر طلب صلاحية من ويندوز مرة واحدة: اختر نعم.')}</p><div class="grid2"><input id="fReal" placeholder="REAL"><button class="btn red" data-act="real">${t('Switch to real money','التحويل لأموال حقيقية')}</button></div>`
-      :`<p class="note">${t('Now: REAL MONEY.','الآن: أموال حقيقية.')}</p><button class="btn ghost" data-act="paper">${t('Back to paper trading','العودة للتداول التجريبي')}</button>`}<span class="msg" id="mMode"></span>
-  </details></div>
-  <p class="note" style="margin-top:16px">${t('Keep this computer on and this program open on trading days. Your money stays in your brokerage account; this program can never withdraw it.','اترك الجهاز يعمل وهذا البرنامج مفتوحًا في أيام التداول. أموالك تبقى في حسابك لدى شركة الوساطة، ولا يستطيع البرنامج سحبها أبدًا.')}</p>`}
+/* ------------------------------------------------ account */
+function welcome(){return`<section class="step" style="text-align:center"><h1>${esc(t('Welcome to Mo Green','أهلًا بك في Mo Green'))}</h1>
+  <p class="lead">${esc(t('Describe how you want to trade. Mo Green turns it into a trading system, tests it on real EGX prices, and trades it for you on your own broker account.','اكتب كيف تريد أن تتداول. Mo Green يحوّله إلى نظام تداول، ويختبره على أسعار البورصة الحقيقية، وينفّذه لك على حسابك لدى شركة الوساطة.'))}</p>
+  <div class="row mt" style="justify-content:center"><button class="btn pri" data-go="name">${esc(t("I'm new","أنا جديد"))}</button>${S&&S.stage!=='welcome'?'':''}<button class="btn ghost" data-go="signin">${esc(t('Sign in','تسجيل الدخول'))}</button></div></section>`}
+function signin(){return`<section class="step"><h2>${esc(t('Sign in','تسجيل الدخول'))}</h2>${draft.name?`<p class="lead">${esc(t(`Welcome back, ${draft.name}.`,`أهلًا بعودتك يا ${draft.name}.`))}</p>`:''}
+  <label>${esc(t('Password','كلمة المرور'))}<input id="pw" type="password" autocomplete="current-password"></label>
+  <div class="row mt"><button class="btn pri" data-act="login">${esc(t('Sign in','دخول'))}</button></div><div id="m" class="msg"></div>
+  <details class="mt"><summary>${esc(t('Forgot your password?','نسيت كلمة المرور؟'))}</summary>
+  <p class="note">${esc(t('Your password is kept only on this computer, so it cannot be sent to you. You can reset Mo Green here: this removes your account and your broker key from this computer and stops trading. Your money and stocks at your broker are not touched. Your system stays.','كلمة المرور محفوظة على هذا الجهاز فقط، لذلك لا يمكن إرسالها لك. يمكنك إعادة ضبط Mo Green هنا: سيحذف حسابك ومفتاح شركة الوساطة من هذا الجهاز ويوقف التداول. أموالك وأسهمك لدى شركة الوساطة لا تُمس. ونظامك يبقى.'))}</p>
+  <label>${esc(t('Type RESET to confirm','اكتب RESET للتأكيد'))}<input id="rs" class="ltr"></label><div class="row mt"><button class="btn ghost" data-act="reset">${esc(t('Reset Mo Green on this computer','إعادة ضبط Mo Green على هذا الجهاز'))}</button></div><div id="m2" class="msg"></div></details></section>`}
+function nameS(){return step(1,3,`<h2>${esc(t('What should I call you?','ماذا أناديك؟'))}</h2><label>${esc(t('Your first name','اسمك الأول'))}<input id="nm" autocomplete="given-name" maxlength="40" value="${esc(draft.name||'')}"></label>
+  <div class="row mt"><button class="btn pri" data-act="name">${esc(t('Next','التالي'))}</button></div><div id="m" class="msg"></div>`)}
+function contact(){return step(2,3,`<h2>${esc(t(`How can we reach you, ${draft.name}?`,`كيف نتواصل معك يا ${draft.name}؟`))}</h2>
+  <label>${esc(t('Mobile number','رقم الموبايل'))}<input id="mob" type="tel" class="ltr" autocomplete="tel" value="${esc(draft.mobile||'')}" placeholder="01xxxxxxxxx"></label>
+  <label>${esc(t('Email','البريد الإلكتروني'))}<input id="em" type="email" class="ltr" autocomplete="email" value="${esc(draft.email||'')}"></label>
+  <p class="why">${esc(t('Saved only on this computer, with your account.','تُحفظ على هذا الجهاز فقط، مع حسابك.'))}</p>
+  <div class="row mt"><button class="btn pri" data-act="contact">${esc(t('Next','التالي'))}</button><button class="btn ghost" data-go="name">${esc(t('Back','رجوع'))}</button></div><div id="m" class="msg"></div>`)}
+function password(){return step(3,3,`<h2>${esc(t('Make a strong password','اختر كلمة مرور قوية'))}</h2>
+  <p class="lead">${esc(t('This program trades real money, so it asks for this password every time it opens.','هذا البرنامج يتداول بأموال حقيقية، لذلك يطلب كلمة المرور هذه في كل مرة يُفتح فيها.'))}</p>
+  <label>${esc(t('Password','كلمة المرور'))}<input id="pw" type="password" autocomplete="new-password"></label><div class="meter"><i id="pm" style="width:0"></i></div><p class="note" id="pmt">${esc(t('At least 10 characters, mixing letters, capitals, numbers or symbols.','10 أحرف على الأقل، تجمع بين حروف صغيرة وكبيرة وأرقام أو رموز.'))}</p>
+  <label>${esc(t('Type it again','اكتبها مرة أخرى'))}<input id="pw2" type="password" autocomplete="new-password"></label>
+  <div class="row mt"><button class="btn pri" data-act="create">${esc(t('Create my account','أنشئ حسابي'))}</button><button class="btn ghost" data-go="contact">${esc(t('Back','رجوع'))}</button></div><div id="m" class="msg"></div>`)}
+function strength(p){let k=0;if(p.length>=10)k++;if(p.length>=14)k++;[/[a-z]/,/[A-Z]/,/[0-9]/,/[^A-Za-z0-9]/].forEach(r=>{if(r.test(p))k++});return Math.min(1,k/6)}
 
-const pc=v=>v==null?'—':iso((v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(1)+'%');
-function chart(eq){const W=640,H=240,p={l:48,r:10,t:10,b:24};const keys=['value','exp','bh'];let lo=Infinity,hi=-Infinity;eq.forEach(q=>keys.forEach(k=>{if(q[k]!=null){lo=Math.min(lo,q[k]);hi=Math.max(hi,q[k])}}));if(hi===lo){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
-  const x=i=>p.l+(W-p.l-p.r)*i/Math.max(1,eq.length-1),y=v=>p.t+(H-p.t-p.b)*(1-(v-lo)/(hi-lo));const line=k=>{let s='';eq.forEach((q,i)=>{if(q[k]!=null)s+=(s?'L':'M')+x(i).toFixed(1)+' '+y(q[k]).toFixed(1)});return s};
-  const up=eq[eq.length-1].value>=eq[0].value,sh=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(hi-lo<5e3?1:0)+'k':Math.round(v).toLocaleString('en-US');let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<text x="${p.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${sh(v)}</text><line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".08"/>`}
-  g+=`<text x="${p.l}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${esc(eq[0].date)}</text><text x="${W-p.r}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(eq[eq.length-1].date)}</text>`;
-  return`<svg class="chart svgf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Robo value over time','قيمة الروبو عبر الوقت')}">${g}<path d="${line('bh')}" fill="none" stroke="currentColor" opacity=".35" stroke-width="1.5"/><path d="${line('exp')}" fill="none" stroke="#a8551b" stroke-width="2" stroke-dasharray="5 4"/><path d="${line('value')}" fill="none" stroke="${up?'#00c805':'#ff5000'}" stroke-width="2.5"/></svg>
-  <div class="legend"><span><i style="background:${up?'#00c805':'#ff5000'}"></i>${t('Your robo, real','الروبو الخاص بك، فعليًا')}</span><span><i style="background:#a8551b"></i>${t('What the test expected','ما توقعه الاختبار')}</span><span><i style="background:currentColor;opacity:.35"></i>${t('Buy and hold','الشراء والاحتفاظ')}</span></div>`}
-function perfView(){if(!P)return`<div class="card"><p class="note">${t('Loading…','جارٍ التحميل…')}</p></div>`;const s=P.stats,eq=P.equity||[];
-  const cell=(v,l,c='')=>`<div class="stat"><b class="${c}">${v}</b><span>${l}</span></div>`;
-  return`<div class="stats">${cell(s.value!=null?egp(s.value):'—',t('Robo value now','قيمة الروبو الآن'))}${cell(pc(s.ret),s.start?t('Since','منذ')+' '+esc(s.start):t('Since start','منذ البداية'),s.ret>=0?'up':s.ret<0?'down':'')}${cell(pc(s.expected_ret),t('The test expected','الاختبار توقع'))}${cell(pc(s.buyhold_ret),t('Buy and hold','الشراء والاحتفاظ'))}
-    ${cell(String(s.trades),t('Trades','الصفقات'))}${cell(s.win==null?'—':Math.round(s.win*100)+'%',t('Winning sells','بيع رابح'))}${cell(egp(s.fees),t('Fees (estimate)','الرسوم (تقدير)'))}${cell(s.best?esc(s.best.sym)+' '+pc(s.best.ret):'—',t('Best sell','أفضل بيع'),'up')}</div>
-  <div class="card"><h3>${t('Robo value over time','قيمة الروبو عبر الوقت')}</h3>${eq.length>=2?chart(eq):`<p class="note">${t('The chart starts after two trading days. The app records the value every day after the market closes.','يبدأ الرسم بعد يومي تداول. يسجّل التطبيق القيمة كل يوم بعد إغلاق السوق.')}</p>`}
-  <p class="note">${t('Value = what the robo holds plus the cash it may use. The test line runs the same robo on the same days with the website’s engine, so you can see if real trading matches the test.','القيمة = ما يملكه الروبو + النقد المتاح له. خط الاختبار يشغّل نفس الروبو على نفس الأيام بمحرك الموقع، لترى هل التداول الفعلي يطابق الاختبار.')}</p></div>`}
-function histView(){const tr=(P&&P.trades)||[];if(!tr.length)return`<div class="card"><p class="note">${t('No trades yet.','لا توجد صفقات بعد.')}</p></div>`;
-  return`<div class="card scroll"><table><thead><tr><th>${t('Date','التاريخ')}</th><th>${t('Stock','السهم')}</th><th>${t('Action','العملية')}</th><th class="num">${t('Shares','الكمية')}</th><th class="num">${t('Price','السعر')}</th><th class="num">${t('Value','القيمة')}</th><th>${t('Why','السبب')}</th><th class="num">${t('Result','النتيجة')}</th></tr></thead><tbody>${tr.map(x=>`<tr><td>${esc(x.date)} ${esc(x.time||'')}</td><td>${esc(x.sym)}</td><td class="${x.side==='BUY'?'up':'down'}">${x.side==='BUY'?t('Buy','شراء'):t('Sell','بيع')}</td><td class="num">${Number(x.qty).toLocaleString('en-US')}</td><td class="num">${Number(x.price).toFixed(2)}</td><td class="num">${egp(x.value)}</td><td>${esc(x.why)}</td><td class="num ${x.ret>0?'up':x.ret<0?'down':''}">${x.ret==null?'':pc(x.ret)}</td></tr>`).join('')}</tbody></table><p class="note">${t('Prices are the limit prices sent. The exact fill can be a little better.','الأسعار هي أسعار الأوامر المرسلة، وقد يكون التنفيذ الفعلي أفضل قليلًا.')}</p></div>`}
-function render(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langBtn').textContent=lang==='ar'?'English':'عربي';
-  $('modePill').innerHTML=S.paper?`<span class="pill paper">${t('PAPER','تجريبي')}</span>`:`<span class="pill real">${t('REAL MONEY','أموال حقيقية')}</span>`;
-  const focus=document.activeElement&&document.activeElement.id;if(focus&&/^f/.test(focus)&&document.activeElement.value)return;
-  openSet=$('setBox')?$('setBox').open:openSet;$('app').innerHTML=(!S.keys||!S.robo||!S.budget_set)?setupView():mainView();Object.keys(MSG).forEach(paint)}
-$('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('rt-lang',lang)}catch(e){}render()};
-const MSG={};const paint=id=>{const el=$(id),m=MSG[id];if(el&&m){el.textContent=m.msg;el.className='msg '+(m.ok?'up':'down')}};
-const say=(id,ok,msg)=>{MSG[id]={ok,msg:msg||(ok?t('Saved.','تم الحفظ.'):t('Something went wrong.','حدث خطأ.'))};paint(id)};
-document.addEventListener('click',async e=>{const bb=e.target.closest('[data-bud]');if(bb){$('fBud0').value=bb.dataset.bud;return}const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab!=='overview'&&!P){try{P=await (await fetch('/api/performance')).json()}catch(err){}}render();return}
-  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;b.disabled=true;let r;
-  try{
-    if(a==='budget'){r=await api('/api/budget',{budget:$('fBud0').value});say('mBud',r.ok,r.msg)}
-    else if(a==='setup'){say('mSetup',true,t('Connecting…','جارٍ الاتصال…'));r=await api('/api/setup',{trading_id:$('fTid').value,api_key:$('fKey').value});say('mSetup',r.ok,r.msg)}
-    else if(a==='newkey'||a==='newkey3'){const id=a==='newkey'?'fKey2':'fKey3',m=a==='newkey'?'mKey2':'mKey3';r=await api('/api/setup',{trading_id:'__keep__',api_key:$(id).value});say(m,r.ok,r.msg)}
-    else if(a==='robo'||a==='robo2'){r=await api('/api/robo',{text:$(a==='robo'?'fRobo':'fRobo2').value});say(a==='robo'?'mRobo':'mRobo2',r.ok,r.msg)}
-    else if(a==='stop'){r=await api('/api/stop')}else if(a==='resume'){r=await api('/api/resume')}
-    else if(a==='refresh'){say('mAct',true,t('Reading your account…','جارٍ قراءة الحساب…'));r=await api('/api/refresh');say('mAct',r.ok,r.ok?t('Updated.','تم التحديث.'):r.msg)}
-    else if(a==='plan'){say('mAct',true,t('Checking… this takes about a minute.','جارٍ الفحص… يستغرق حوالي دقيقة.'));r=await api('/api/plan');planText=r.msg||'';say('mAct',r.ok,'')}
-    else if(a==='limits'){r=await api('/api/limits',{BUDGET_EGP:$('fBud').value,MAX_ORDER_EGP:$('fMo').value,MAX_DAY_EGP:$('fMd').value});if(r.ok)r=await api('/api/runtime',{time:$('fRun').value});say('mLim',r.ok,r.msg)}
-    else if(a==='stocks'){r=await api('/api/stocks',{text:$('fStk').value});say('mStk',r.ok,r.msg)}
-    else if(a==='pricesall'){r=await api('/api/prices',{all:true});say('mStk',r.ok,t('Downloading every EGX stock, about 15 minutes. You can leave this page; the copy “EGX prices.csv” appears in Downloads when done.','جارٍ تحميل كل أسهم البورصة، حوالي 15 دقيقة. يمكنك ترك الصفحة؛ ستظهر نسخة «EGX prices.csv» في التنزيلات عند الانتهاء.'))}
-    else if(a==='prices'){r=await api('/api/prices');say('mStk',r.ok,t('Downloading… about 4 seconds per stock. When it finishes, a copy called “EGX prices.csv” appears in your Downloads folder.','جارٍ التحميل… حوالي 4 ثوانٍ لكل سهم. عند الانتهاء ستجد نسخة باسم «EGX prices.csv» في مجلد التنزيلات.'))}
-    else if(a==='real'){r=await api('/api/mode',{real:true,confirm:$('fReal').value});say('mMode',r.ok,r.msg)}
-    else if(a==='paper'){r=await api('/api/mode',{real:false})}
-    else if(a==='switch'||a==='keep'){r=await api('/api/robo-switch',{accept:a==='switch'})}
-  }catch(err){r={ok:false}}b.disabled=false;openSet=$('setBox')?$('setBox').open:openSet;setTimeout(load,300)});
-load();setInterval(load,8000);
-}
+/* ------------------------------------------------ build and review the system */
+function build(){return`<section class="step"><h2>${esc(t(`Now let's build your trading system${S&&S.name?', '+S.name:''}`,`الآن نبني نظام التداول الخاص بك${S&&S.name?' يا '+S.name:''}`))}</h2>
+  <p class="lead">${esc(t('The builder opens in your browser. Write how you want to trade, look at the test, then press "Send to Mo Green". This screen picks it up by itself.','يفتح باني الأنظمة في المتصفح. اكتب كيف تريد أن تتداول، راجع الاختبار، ثم اضغط «أرسله إلى Mo Green». هذه الشاشة تلتقطه تلقائيًا.'))}</p>
+  ${S&&S.system_error?`<div class="banner">${esc(t('Your saved system is from the old Trading Lab. Build it again in the new builder.','نظامك المحفوظ من Trading Lab القديم. ابنه مرة أخرى في الباني الجديد.'))}</div>`:''}
+  <div class="row mt"><a class="btn pri" href="${esc(S?S.builder:'#')}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(t('Open the builder','افتح باني الأنظمة'))}</a></div>
+  <p class="msg"><span class="spin"></span>${esc(t('Waiting for your system…','في انتظار نظامك…'))}</p>
+  <details class="mt"><summary>${esc(t('Paste it as text instead','الصقه كنص بدلًا من ذلك'))}</summary><textarea id="paste" class="ltr"></textarea><div class="row mt"><button class="btn ghost" data-act="paste">${esc(t('Use this system','استخدم هذا النظام'))}</button></div><div id="m" class="msg"></div></details></section>`}
+function sumLines(sys){const L=(sys.summary&&sys.summary[lang])||[];return L.map(l=>{const i=l.indexOf(':');return i>0?`<li><b>${esc(l.slice(0,i+1))}</b>${esc(l.slice(i+1))}</li>`:`<li>${esc(l)}</li>`}).join('')}
+function system(){const y=S.system;return`<section class="step" style="max-width:720px"><p class="note">${esc(t('Your trading system','نظام التداول الخاص بك'))}</p><h2>${esc(y.name||t('My system','نظامي'))}</h2>
+  <ul class="rules">${sumLines(y)}</ul>
+  ${y.unsupported&&y.unsupported.length?`<div class="banner"><b>${esc(t('Not in the system (could not be built):','ليس في النظام (لم يمكن بناؤه):'))}</b> ${esc(y.unsupported.join('، '))}</div>`:''}
+  <div class="row mt"><button class="btn pri" data-act="startlive">${esc(t('Go live','ابدأ التداول الفعلي'))}</button><a class="btn ghost" href="${esc(S.builder)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(t('Change it in the builder','عدّله في الباني'))}</a></div></section>`}
+
+/* ------------------------------------------------ go live */
+function golive(){const tot=4,n=wiz+1;
+  if(wiz===0)return step(n,tot,`<h2>${esc(t('Connect your broker','اربط حسابك لدى شركة الوساطة'))}</h2>
+    <p class="lead">${esc(t('Mo Green trades on your own account with a licensed broker. Today it works with EFG Hermes One.','Mo Green يتداول على حسابك أنت لدى شركة وساطة مرخّصة. حاليًا يعمل مع EFG Hermes One.'))}</p>
+    <div class="check"><i>1</i><div>${esc(t('Open an account with EFG Hermes One if you do not have one, and transfer the money you want Mo Green to trade with.','افتح حسابًا لدى EFG Hermes One إن لم يكن لديك، وحوّل المبلغ الذي تريد أن يتداول به Mo Green.'))}</div></div>
+    <div class="check"><i>2</i><div>${esc(t('Go to younit.io, sign in with your EFG Hermes One account, and create an API key. Copy your Trading ID and the key.','ادخل على younit.io، سجّل الدخول بحساب EFG Hermes One، وأنشئ مفتاح API. انسخ رقم التداول (Trading ID) والمفتاح.'))}</div></div>
+    <div class="check"><i>3</i><div>${esc(t('Paste them here. The key never leaves this computer and is never shown again. Keys last 7 days; Mo Green reminds you 2 days before.','الصقهما هنا. المفتاح لا يغادر هذا الجهاز أبدًا ولا يظهر مرة أخرى. المفتاح صالح 7 أيام، وMo Green يذكّرك قبل انتهائه بيومين.'))}</div></div>
+    <label>${esc(t('Trading ID','رقم التداول (Trading ID)'))}<input id="tid" class="ltr" autocomplete="off"></label>
+    <label>${esc(t('API key','مفتاح API'))}<input id="key" type="password" class="ltr" autocomplete="off"></label>
+    <div class="row mt"><button class="btn pri" data-act="connect">${esc(t('Connect and test','اربط واختبر'))}</button><button class="btn ghost" data-act="cancelLive">${esc(t('Back','رجوع'))}</button></div><div id="m" class="msg"></div>`);
+  if(wiz===1)return step(n,tot,`<h2>${esc(t('How much should Mo Green manage?','كم المبلغ الذي يديره Mo Green؟'))}</h2>
+    <p class="lead">${esc(t(`Your account has ${egp(draft.cash)} available.`,`حسابك فيه ${egp(draft.cash)} متاحة.`))}</p>
+    <label>${esc(t('Amount (EGP)','المبلغ (ج.م)'))}<input id="amt" type="number" min="1000" step="500" class="ltr" value="${esc(draft.amount||Math.floor((draft.cash||0)/1000)*1000)}"></label>
+    <p class="why">${esc(t('Mo Green only ever uses this amount. If you have 20,000 and choose 10,000, it works with 10,000 and never touches the rest.','Mo Green يستخدم هذا المبلغ فقط. لو عندك 20,000 واخترت 10,000، يعمل بـ 10,000 فقط ولا يلمس الباقي أبدًا.'))}</p>
+    <div class="row mt"><button class="btn pri" data-act="amount">${esc(t('Next','التالي'))}</button><button class="btn ghost" data-act="wizBack">${esc(t('Back','رجوع'))}</button></div><div id="m" class="msg"></div>`);
+  if(wiz===2){const opts=[];for(let h=10;h<=14;h++)for(const m of[0,30]){if((h===10&&m===0)||(h===14&&m===30))continue;const v=`${String(h).padStart(2,'0')}:${m?'30':'00'}`;opts.push(`<option ${v===(draft.time||S.run_time)?'selected':''}>${v}</option>`)}
+    return step(n,tot,`<h2>${esc(t('Keep this computer on','اترك هذا الجهاز يعمل'))}</h2>
+    <div class="check"><i>✓</i><div>${esc(t('The EGX trades Sunday to Thursday, 10:00 to 14:30. Keep this computer on and connected during those hours.','البورصة تعمل من الأحد إلى الخميس، من 10:00 إلى 14:30. اترك الجهاز يعمل ومتصلًا بالإنترنت في هذه الساعات.'))}</div></div>
+    <div class="check"><i>✓</i><div>${esc(t('Mo Green starts with Windows by itself and lives next to the clock.','Mo Green يبدأ تلقائيًا مع ويندوز ويظهر بجوار الساعة.'))}</div></div>
+    <div class="check"><i>✓</i><div>${esc(t('It refreshes prices and your portfolio every hour during trading hours, and updates every stock’s prices each morning.','يحدّث الأسعار ومحفظتك كل ساعة أثناء التداول، ويحدّث أسعار كل الأسهم كل صباح.'))}</div></div>
+    <label>${esc(t('Time to check your rules and trade each day','موعد مراجعة القواعد والتداول كل يوم'))}<select id="rt">${opts.join('')}</select></label>
+    <div class="row mt"><button class="btn pri" data-act="time">${esc(t('Next','التالي'))}</button><button class="btn ghost" data-act="wizBack">${esc(t('Back','رجوع'))}</button></div>`)}
+  const y=S.system;return step(n,tot,`<h2>${esc(t('Ready to go live','جاهز للتداول الفعلي'))}</h2>
+    <table class="mt"><tbody>
+    <tr><td>${esc(t('System','النظام'))}</td><td><b>${esc(y.name||'')}</b></td></tr>
+    <tr><td>${esc(t('Amount','المبلغ'))}</td><td><b>${egp(draft.amount)}</b></td></tr>
+    <tr><td>${esc(t('Checks and trades','يراجع ويتداول'))}</td><td><b class="ltr">${esc(t('Sun–Thu at ','الأحد–الخميس الساعة '))}${esc(draft.time)}</b></td></tr>
+    <tr><td>${esc(t('Fees','الرسوم'))}</td><td>${esc(t('Your broker’s fees only. Mo Green charges no commission.','رسوم شركة الوساطة فقط. Mo Green لا يأخذ أي عمولة.'))}</td></tr></tbody></table>
+    <p class="why">${esc(t('From now on Mo Green places real orders on your account by itself, following your rules exactly. You can press Stop at any time.','من الآن يضع Mo Green أوامر حقيقية على حسابك بنفسه، ويتبع قواعدك بالضبط. يمكنك الضغط على «إيقاف» في أي وقت.'))}</p>
+    <label>${esc(t('Type YES to confirm','اكتب YES للتأكيد'))}<input id="yes" class="ltr" autocomplete="off"></label>
+    <div class="row mt"><button class="btn pri" data-act="golive">${esc(t('Go live','ابدأ التداول الفعلي'))}</button><button class="btn ghost" data-act="wizBack">${esc(t('Back','رجوع'))}</button></div><div id="m" class="msg"></div>`)}
+
+/* ------------------------------------------------ home */
+function home(){const sn=S.snapshot||{},stopped=S.stopped,ok=S.keys&&!stopped&&(S.key_days_left==null||S.key_days_left>0);
+  const val=(sn.sys_value||0)+(sn.sys_cash||0),pl=sn.time?val-S.budget:null,today=todayPL();
+  const warn=[];if(S.key_days_left!=null&&S.key_days_left<=2)warn.push(S.key_days_left<=0?t('Your broker key has expired. Trading is paused until you add a new one in Settings.','انتهت صلاحية مفتاح شركة الوساطة. التداول متوقف حتى تضيف مفتاحًا جديدًا من الإعدادات.'):t(`Your broker key expires in ${S.key_days_left} day(s). Make a new one on younit.io and paste it in Settings.`,`ينتهي مفتاح شركة الوساطة خلال ${S.key_days_left} يوم. أنشئ مفتاحًا جديدًا من younit.io والصقه في الإعدادات.`));
+  if(!S.has_prices&&S.busy!=='prices')warn.push(t('No price history yet. Press "Update prices" in Settings.','لا توجد أسعار بعد. اضغط «تحديث الأسعار» من الإعدادات.'));
+  const pend=S.pending_system;
+  return`<div class="card"><div class="live"><span class="dot ${stopped||!ok?'off':''}"></span><div style="flex:1"><div class="status">${esc(stopped?t('Stopped','متوقف'):ok?t('Live and working','يعمل الآن'):t('Needs your attention','يحتاج انتباهك'))}</div>
+    <div class="note">${esc(S.system.name||'')} · ${esc(t('last check','آخر مراجعة'))}: <span class="ltr">${esc(sn.time||S.last_check||'—')}</span> · ${esc(t('next trading check','المراجعة القادمة'))}: <span class="ltr">${esc(S.next_run||'—')}</span></div>
+    ${S.busy==='prices'?`<div class="note"><span class="spin"></span>${esc(t('Updating prices','تحديث الأسعار'))} <span class="ltr">${esc(S.busy_detail||'')}</span></div>`:S.busy==='run'?`<div class="note"><span class="spin"></span>${esc(t('Trading now…','يتداول الآن…'))}</div>`:''}</div>
+    ${stopped?`<button class="btn pri" data-act="resume">${esc(t('Resume','استئناف'))}</button>`:`<button class="btn red" data-act="stop">${esc(t('Stop','إيقاف'))}</button>`}</div>
+    ${warn.map(w=>`<div class="banner">${esc(w)}</div>`).join('')}
+    ${pend?`<div class="banner g"><b>${esc(t(`New system found: ${pend.name}`,`نظام جديد: ${pend.name}`))}</b><p class="note">${esc(t('Switch to it? What you hold now stays; the new rules decide from the next check.','هل تريد التحويل إليه؟ الأسهم الحالية تبقى، والقواعد الجديدة تقرر من المراجعة القادمة.'))}</p><div class="row"><button class="btn pri sm" data-act="switch">${esc(t('Switch','حوّل'))}</button><button class="btn ghost sm" data-act="keep">${esc(t('Keep current','أبقِ الحالي'))}</button></div></div>`:''}
+    <div class="stats"><div class="stat"><span>${esc(t('Value now','القيمة الآن'))}</span><b>${sn.time?egp(val):'—'}</b></div>
+    <div class="stat"><span>${esc(t('Profit / loss','الربح / الخسارة'))}</span><b class="${pl>=0?'up':'down'}">${pl==null?'—':egp(pl)}</b></div>
+    <div class="stat"><span>${esc(t('Today','اليوم'))}</span><b class="${today>=0?'up':'down'}">${today==null?'—':egp(today)}</b></div>
+    <div class="stat"><span>${esc(t('Cash it can use','النقد المتاح له'))}</span><b>${sn.time?egp(sn.sys_cash):'—'}</b></div></div>
+    <p class="note">${esc(t(`Managing ${egp(S.budget)} · live since `,`يدير ${egp(S.budget)} · يعمل منذ `))}<span class="ltr">${esc(S.live_since||'')}</span></p></div>
+  <div class="tabs" role="tablist">${[['home',t('Portfolio','المحفظة')],['perf',t('Performance','الأداء')],['hist',t('History','السجل')],['rules',t('My system','نظامي')],['set',t('Settings','الإعدادات')]].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>
+  <div class="card">${{home:portfolio,perf:perfTab,hist:histTab,rules:rulesTab,set:settings}[tab]()}</div>`}
+function todayPL(){const q=PERF&&PERF.equity;if(!q||q.length<2)return null;const a=q[q.length-2],b=q[q.length-1];return b.date===(S.now||'').slice(0,10)?b.value-a.value:null}
+function portfolio(){const sn=S.snapshot||{},rows=(sn.positions||[]).filter(r=>r.mine);
+  return`<div class="row" style="justify-content:space-between"><h3>${esc(t('What Mo Green holds','ما يملكه Mo Green'))}</h3><button class="btn ghost sm" data-act="refresh">${esc(t('Refresh','تحديث'))}</button></div>
+  ${rows.length?`<table class="mt"><thead><tr><th>${esc(t('Stock','السهم'))}</th><th class="num">${esc(t('Shares','الكمية'))}</th><th class="num">${esc(t('Avg cost','متوسط التكلفة'))}</th><th class="num">${esc(t('Price','السعر'))}</th><th class="num">${esc(t('Value','القيمة'))}</th><th class="num">${esc(t('Result','النتيجة'))}</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td><b>${esc(r.sym)}</b></td><td class="num">${fmt(r.qty)}</td><td class="num">${(+r.avg||0).toFixed(2)}</td><td class="num">${(+r.price||0).toFixed(2)}</td><td class="num">${fmt(r.value)}</td><td class="num ${r.pnl_pct>=0?'up':'down'}">${r.pnl_pct==null?'—':'⁦'+(r.pnl_pct>=0?'+':'')+(+r.pnl_pct).toFixed(1)+'%⁩'}</td></tr>`).join('')}</tbody></table>`
+  :`<p class="note">${esc(t('Nothing yet. Mo Green buys when your buy rule is met.','لا شيء بعد. Mo Green يشتري عندما تتحقق قاعدة الشراء.'))}</p>`}
+  <h3 class="mt">${esc(t('Recent activity','آخر النشاط'))}</h3>${(S.events||[]).slice(0,8).map(e=>`<div class="ev ${esc(e.kind)}"><small class="ltr">${esc(e.t)}</small>${esc(evTr(e.text))}</div>`).join('')}`}
+function perfTab(){if(!PERF){api('/api/performance').then(p=>{PERF=p;if(tab==='perf')render()});return`<p class="note"><span class="spin"></span></p>`}
+  const st=PERF.stats||{},q=PERF.equity||[];
+  return`<h3>${esc(t('How it is doing','كيف يسير الأداء'))}</h3><div class="stats">
+   <div class="stat"><span>${esc(t('Since going live','منذ بدء التداول'))}</span><b class="${st.ret>=0?'up':'down'}">${pct(st.ret)}</b></div>
+   <div class="stat"><span>${esc(t('What the test expected','ما توقعه الاختبار'))}</span><b>${pct(st.expected_ret)}</b></div>
+   <div class="stat"><span>${esc(t('Holding the same stocks','الاحتفاظ بنفس الأسهم'))}</span><b>${pct(st.buyhold_ret)}</b></div>
+   <div class="stat"><span>${esc(t('Winning sells','بيوع رابحة'))}</span><b>${st.win==null?'—':Math.round(st.win*100)+'%'}</b></div></div>
+   ${q.length>1?`<div class="legend mt"><span><i style="background:var(--g)"></i>${esc(t('Real','الفعلي'))}</span><span><i style="background:var(--ink)"></i>${esc(t('Test','الاختبار'))}</span><span><i style="background:var(--mute)"></i>${esc(t('Holding','الاحتفاظ'))}</span></div><svg id="pc" style="width:100%;height:240px"></svg>`:`<p class="note">${esc(t('The chart appears after a few trading days.','يظهر الرسم بعد بضعة أيام تداول.'))}</p>`}
+   <p class="note">${esc(t(`Estimated broker fees so far: ${egp(st.fees||0)}`,`رسوم الوساطة التقريبية حتى الآن: ${egp(st.fees||0)}`))}</p>`}
+function drawPerf(){const svg=$('pc');if(!svg||!PERF)return;const q=PERF.equity,W=svg.clientWidth||600,H=240,p={l:52,r:10,t:10,b:22};let lo=Infinity,hi=-Infinity;
+  q.forEach(x=>[x.value,x.exp,x.bh].forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+  const X=i=>p.l+(W-p.l-p.r)*i/Math.max(1,q.length-1),Y=v=>p.t+(H-p.t-p.b)*(1-(v-lo)/(hi-lo));
+  const line=k=>{let d='';q.forEach((x,i)=>{if(x[k]!=null)d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(x[k]).toFixed(1)});return d};
+  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${p.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${fmt(v)}</text>`}
+  svg.innerHTML=g+`<path d="${line('bh')}" fill="none" stroke="var(--mute)" stroke-dasharray="4 4" stroke-width="1.5"/><path d="${line('exp')}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="${line('value')}" fill="none" stroke="var(--g)" stroke-width="2.5"/>`}
+function histTab(){if(!PERF){api('/api/performance').then(p=>{PERF=p;if(tab==='hist')render()});return`<p class="note"><span class="spin"></span></p>`}
+  const tr=PERF.trades||[];return`<h3>${esc(t('Every trade','كل الصفقات'))}</h3>${tr.length?`<div style="overflow:auto"><table class="mt"><thead><tr><th>${esc(t('Date','التاريخ'))}</th><th>${esc(t('Stock','السهم'))}</th><th>${esc(t('Action','العملية'))}</th><th class="num">${esc(t('Shares','الكمية'))}</th><th class="num">${esc(t('Price','السعر'))}</th><th class="num">${esc(t('EGP','ج.م'))}</th><th class="num">${esc(t('Result','النتيجة'))}</th></tr></thead><tbody>${
+    tr.map(x=>`<tr><td class="ltr">${esc(x.date)} ${esc(x.time||'')}</td><td><b>${esc(x.sym)}</b></td><td>${esc(x.side==='BUY'?t('Buy','شراء'):t('Sell','بيع'))}</td><td class="num">${fmt(x.qty)}</td><td class="num">${(+x.price).toFixed(2)}</td><td class="num">${fmt(x.value)}</td><td class="num ${x.ret>0?'up':x.ret<0?'down':''}">${x.ret==null?'':pct(x.ret)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="note">${esc(t('No trades yet.','لا صفقات بعد.'))}</p>`}
+  <h3 class="mt">${esc(t('All activity','كل النشاط'))}</h3>${(S.events||[]).map(e=>`<div class="ev ${esc(e.kind)}"><small class="ltr">${esc(e.t)}</small>${esc(evTr(e.text))}</div>`).join('')}`}
+function rulesTab(){const y=S.system;return`<h3>${esc(y.name||'')}</h3><ul class="rules">${sumLines(y)}</ul>
+  <div class="row"><a class="btn ghost" href="${esc(S.builder)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(t('Change it in the builder','عدّله في الباني'))}</a><button class="btn ghost" data-act="plan">${esc(t('What would it do right now?','ماذا سيفعل الآن؟'))}</button></div><pre id="planOut" class="ev" hidden></pre>`}
+function settings(){const opts=[];for(let h=10;h<=14;h++)for(const m of[0,30]){if((h===10&&m===0)||(h===14&&m===30))continue;const v=`${String(h).padStart(2,'0')}:${m?'30':'00'}`;opts.push(`<option ${v===S.run_time?'selected':''}>${v}</option>`)}
+  return`<h3>${esc(t('Amount Mo Green manages','المبلغ الذي يديره Mo Green'))}</h3><div class="row"><input id="amt2" type="number" min="1000" step="500" class="ltr" value="${S.budget}" style="max-width:200px"><button class="btn ghost" data-act="amount2">${esc(t('Save','حفظ'))}</button></div><div id="m1" class="msg"></div>
+  <h3 class="mt">${esc(t('Daily trading time','موعد التداول اليومي'))}</h3><div class="row"><select id="rt2" style="max-width:200px">${opts.join('')}</select><button class="btn ghost" data-act="time2">${esc(t('Save','حفظ'))}</button></div><div id="m2" class="msg"></div>
+  <h3 class="mt">${esc(t('New broker key','مفتاح جديد لشركة الوساطة'))}</h3><p class="note">${esc(t('Keys last 7 days. Make a new one on younit.io.','المفتاح صالح 7 أيام. أنشئ مفتاحًا جديدًا من younit.io.'))}</p>
+  <label>${esc(t('API key','مفتاح API'))}<input id="key2" type="password" class="ltr" autocomplete="off"></label><div class="row mt"><button class="btn ghost" data-act="key2">${esc(t('Save and test','احفظ واختبر'))}</button></div><div id="m3" class="msg"></div>
+  <h3 class="mt">${esc(t('Prices','الأسعار'))}</h3><p class="note">${esc(t(`Updated every trading morning by itself. Last update: ${S.history_date||'never'}.`,`تتحدث تلقائيًا كل صباح تداول. آخر تحديث: ${S.history_date||'لم يحدث'}.`))}</p>
+  <div class="row"><button class="btn ghost" data-act="prices" ${S.busy?'disabled':''}>${esc(t('Update prices now (about 20 min)','حدّث الأسعار الآن (حوالي 20 دقيقة)'))}</button><button class="btn ghost" data-act="export">${esc(t('Copy prices to Downloads','انسخ الأسعار إلى التنزيلات'))}</button></div><div id="m4" class="msg"></div>
+  <h3 class="mt">${esc(t('Account','الحساب'))}</h3><div class="row"><button class="btn ghost" data-act="logout">${esc(t('Sign out','تسجيل الخروج'))}</button></div>`}
+
+/* ------------------------------------------------ actions */
+function wire(){document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{screen=b.dataset.go;render()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='perf'||tab==='hist')PERF=null;render()});
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act,b));
+  const pw=$('pw');if(pw&&screen==='password')pw.oninput=()=>{const k=strength(pw.value);$('pm').style.width=(k*100)+'%';$('pm').style.background=k<.5?'var(--r)':k<.8?'#ffb800':'var(--g)'};
+  document.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=i.closest('section,.card')?.querySelector('.btn.pri');b&&b.click()}}));
+  if(screen==='home'&&tab==='perf')drawPerf();if(screen==='home'&&!PERF)api('/api/performance').then(p=>{PERF=p})}
+async function act(a,btn){let r;btn.disabled=true;try{switch(a){
+  case'name':{const v=$('nm').value.trim();if(!v)return say('m',false,t('Write your name.','اكتب اسمك.'));draft.name=v;screen='contact';render();break}
+  case'contact':{draft.mobile=$('mob').value.trim();draft.email=$('em').value.trim();if(draft.mobile.replace(/\D/g,'').length<10)return say('m',false,t('Check your mobile number.','راجع رقم الموبايل.'));if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft.email))return say('m',false,t('Check your email address.','راجع البريد الإلكتروني.'));screen='password';render();break}
+  case'create':{const p=$('pw').value;if(p!==$('pw2').value)return say('m',false,t('The two passwords are different.','كلمتا المرور غير متطابقتين.'));r=await api('/api/account/create',{name:draft.name,mobile:draft.mobile,email:draft.email,password:p});
+    if(!r.ok)return say('m',false,tr(r.msg));setSession(r.session);draft={};await refresh();break}
+  case'login':{r=await api('/api/account/login',{password:$('pw').value});if(!r.ok)return say('m',false,tr(r.msg));setSession(r.session);await refresh();break}
+  case'reset':{r=await api('/api/account/reset',{confirm:$('rs').value});if(!r.ok)return say('m2',false,tr(r.msg));screen='welcome';draft={};render();break}
+  case'logout':{await api('/api/account/logout');SESSION=null;try{sessionStorage.removeItem('mg-s')}catch(e){}screen='signin';render();break}
+  case'paste':{r=await api('/api/system/paste',{text:$('paste').value});if(!r.ok)return say('m',false,r.msg);await refresh();break}
+  case'startlive':{wiz=0;draft={};screen='golive';render();break}
+  case'cancelLive':{screen='system';render();break}
+  case'wizBack':{wiz=Math.max(0,wiz-1);render();break}
+  case'connect':{say('m',true,t('Connecting…','جاري الاتصال…'));r=await api('/api/connect',{trading_id:$('tid').value,api_key:$('key').value});if(!r.ok)return say('m',false,tr(r.msg));draft.cash=r.cash;wiz=1;render();break}
+  case'amount':{const v=+$('amt').value;if(!(v>=1000))return say('m',false,t('Use at least 1,000 EGP.','استخدم 1,000 جنيه على الأقل.'));if(v>(draft.cash||0)+1)return say('m',false,t(`That is more than the ${egp(draft.cash)} available.`,`هذا أكثر من ${egp(draft.cash)} المتاحة.`));draft.amount=v;wiz=2;render();break}
+  case'time':{draft.time=$('rt').value;wiz=3;render();break}
+  case'golive':{r=await api('/api/golive',{amount:draft.amount,time:draft.time,confirm:$('yes').value});if(!r.ok)return say('m',false,tr(r.msg));screen='home';tab='home';PERF=null;await refresh();break}
+  case'stop':{if(!confirm(t('Stop Mo Green? No more trading, and today’s open orders are cancelled.','إيقاف Mo Green؟ لن يتداول بعد ذلك، وتُلغى أوامر اليوم المفتوحة.')))break;await api('/api/stop');await refresh();break}
+  case'resume':{await api('/api/resume');await refresh();break}
+  case'switch':case'keep':{await api('/api/system/switch',{accept:a==='switch'});await refresh();break}
+  case'refresh':{r=await api('/api/refresh');PERF=null;await refresh();break}
+  case'plan':{const o=$('planOut');o.hidden=false;o.textContent=t('Checking…','جاري المراجعة…');r=await api('/api/plan');o.textContent=r.msg||'';break}
+  case'amount2':{r=await api('/api/amount',{amount:+$('amt2').value});say('m1',r.ok,r.ok?t('Saved.','تم الحفظ.'):tr(r.msg));if(r.ok)refresh();break}
+  case'time2':{r=await api('/api/runtime',{time:$('rt2').value});say('m2',r.ok,r.ok?t('Saved.','تم الحفظ.'):tr(r.msg));break}
+  case'key2':{r=await api('/api/connect',{trading_id:'__keep__',api_key:$('key2').value});say('m3',r.ok,r.ok?t(`Connected. ${egp(r.cash)} available.`,`تم الاتصال. ${egp(r.cash)} متاحة.`):tr(r.msg));if(r.ok){$('key2').value='';refresh()}break}
+  case'prices':{await api('/api/prices');await refresh();break}
+  case'export':{r=await api('/api/prices/export');say('m4',r.ok,r.ok?t('Saved to Downloads as "EGX prices.csv".','تم الحفظ في التنزيلات باسم «EGX prices.csv».'):tr(r.msg));break}
+  }}finally{if(btn.isConnected)btn.disabled=false}}
+/* server messages are English: translate the common ones */
+const TR={'Use at least 10 characters.':'استخدم 10 أحرف على الأقل.','Mix at least three of: small letters, capital letters, numbers, symbols.':'اجمع بين ثلاثة على الأقل من: حروف صغيرة، حروف كبيرة، أرقام، رموز.','That password is too easy to guess.':'كلمة المرور هذه سهلة التخمين.',
+  'Wrong password.':'كلمة المرور غير صحيحة.','Type RESET to confirm.':'اكتب RESET للتأكيد.','Type YES to confirm.':'اكتب YES للتأكيد.','Fill in both.':'املأ الخانتين.','Use at least 1,000 EGP.':'استخدم 1,000 جنيه على الأقل.','Connect your broker first.':'اربط حسابك لدى شركة الوساطة أولًا.'};
+const EVR=[[/^BUY ([\d,]+) (\S+) at ([\d.,]+): sent.*$/gm,'شراء $1 $2 بسعر $3: تم إرسال الأمر'],[/^SELL ([\d,]+) (\S+) at ([\d.,]+): sent.*$/gm,'بيع $1 $2 بسعر $3: تم إرسال الأمر'],
+  [/^(BUY|SELL) (\S+): not placed.*$/gm,'لم يُرسل أمر $2'],[/^Live with ([\d,]+) EGP\. Mo Green trades your system every trading day at ([\d:]+)\.$/,'بدأ التداول الفعلي بمبلغ $1 جنيه. Mo Green يتداول بنظامك كل يوم تداول الساعة $2.'],
+  [/^Connected to your broker\.$/,'تم الاتصال بشركة الوساطة.'],[/^System loaded: (.*)\.$/,'تم تحميل النظام: $1.'],[/^Welcome, (.*)\.$/,'أهلًا بك يا $1.'],[/^Checked the rules: no trades today\.$/,'راجع القواعد: لا صفقات اليوم.'],
+  [/^Checked the stops: no trades today\.$/,'راجع الحماية: لا صفقات اليوم.'],[/^EGX is closed today\. No trading\.$/,'البورصة مغلقة اليوم. لا تداول.'],[/^Prices updated: (\d+) stocks\.$/,'تم تحديث الأسعار: $1 سهم.'],
+  [/^Stopped\.(.*)$/,'تم الإيقاف.$1'],[/^Trading resumed\.$/,'تم استئناف التداول.'],[/^Amount changed to ([\d,]+) EGP\.$/,'تم تغيير المبلغ إلى $1 جنيه.'],[/^Kept the current system.*$/,'تم الإبقاء على النظام الحالي.'],
+  [/^(\S+) blocked: (.*)$/gm,'$1 لم يُنفّذ: $2']];
+function evTr(x){if(lang!=='ar')return x;for(const[r,s]of EVR)x=x.replace(r,s);return x}
+function tr(m){m=m||'';if(lang!=='ar')return m;if(TR[m])return TR[m];if(m.startsWith('Your broker key was refused'))return'رفضت شركة الوساطة المفتاح. المفاتيح تنتهي بعد 7 أيام من إنشائها. أنشئ مفتاحًا جديدًا من younit.io وحاول مرة أخرى.';return m}
+/* the build screen waits for the system from the builder */
+setInterval(async()=>{if(screen==='build'&&SESSION){await api('/api/system/check');const s=await api('/api/status');if(s.ok&&s.stage!=='build'){S=s;screen=s.stage;render()}}},4000);
+boot();
 </script>
 </body>
 </html>
