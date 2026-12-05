@@ -1,6 +1,6 @@
 // Runs the WEBSITE's own engine and rule-mapping code on test robos and prints the trades as JSON.
 const fs=require('fs');const site=process.argv[2];
-const html=fs.readFileSync(site,'utf8');
+const html=fs.readFileSync(site,"utf8").replace(/\r\n/g,"\n");
 const eng=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
 const ENGINE=eval(eng+';ENGINE');const E=ENGINE;
 const ui=html.match(/<script>\n\{([\s\S]*?)\n\}\n<\/script>/)[1];
